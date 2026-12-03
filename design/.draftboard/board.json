@@ -1,0 +1,411 @@
+{
+  "version": 2,
+  "name": "design",
+  "pages": [
+    {
+      "id": "p1",
+      "title": "1 · Plan and flows"
+    },
+    {
+      "id": "p2",
+      "title": "2 · Mockups, three directions"
+    },
+    {
+      "id": "p3",
+      "title": "Spare"
+    }
+  ],
+  "frames": [
+    {
+      "id": "f1",
+      "page": "p3",
+      "x": 0,
+      "y": 0,
+      "file": "start.html",
+      "w": 390,
+      "h": 800,
+      "by": "auto",
+      "at": "2026-12-03T07:29:21Z"
+    },
+    {
+      "id": "f2",
+      "page": "p1",
+      "x": 0,
+      "y": 0,
+      "file": "00-plan/01-features.html",
+      "w": 1600,
+      "h": 1180,
+      "by": "auto",
+      "at": "2026-12-03T07:31:01Z"
+    },
+    {
+      "id": "f3",
+      "page": "p1",
+      "x": 1700,
+      "y": 0,
+      "file": "00-plan/02-escalation.html",
+      "w": 1600,
+      "h": 900,
+      "by": "auto",
+      "at": "2026-12-03T07:31:25Z",
+      "ch": 906
+    },
+    {
+      "id": "f4",
+      "page": "p1",
+      "x": 3400,
+      "y": 0,
+      "file": "00-plan/03-smart-pause.html",
+      "w": 1600,
+      "h": 900,
+      "by": "auto",
+      "at": "2026-12-03T07:31:42Z"
+    },
+    {
+      "id": "f5",
+      "page": "p2",
+      "x": 0,
+      "y": 1250,
+      "file": "b-getup/01-topbar.html",
+      "w": 1440,
+      "h": 900,
+      "label": "B · GET UP.",
+      "screen": "topbar",
+      "by": "claude",
+      "at": "2026-12-03T07:36:04Z"
+    },
+    {
+      "id": "f6",
+      "page": "p2",
+      "x": 0,
+      "y": 2500,
+      "file": "c-quest/01-topbar.html",
+      "w": 1440,
+      "h": 900,
+      "label": "C · Spine Quest",
+      "screen": "topbar",
+      "by": "claude",
+      "at": "2026-12-03T07:37:31Z"
+    },
+    {
+      "id": "f7",
+      "page": "p3",
+      "x": 500,
+      "y": 0,
+      "file": "c-quest/zz-fonttest.html",
+      "w": 900,
+      "h": 400,
+      "by": "auto",
+      "at": "2026-12-03T07:37:54Z"
+    },
+    {
+      "id": "f8",
+      "page": "p2",
+      "x": 1900,
+      "y": 1250,
+      "file": "b-getup/02-nudge.html",
+      "w": 1440,
+      "h": 900,
+      "label": "B · GET UP.",
+      "screen": "nudge",
+      "by": "claude",
+      "at": "2026-12-03T07:38:09Z"
+    },
+    {
+      "id": "f9",
+      "page": "p2",
+      "x": 0,
+      "y": 0,
+      "file": "a-noodle/01-topbar.html",
+      "w": 1440,
+      "h": 900,
+      "label": "A · Noodle",
+      "screen": "topbar",
+      "by": "claude",
+      "at": "2026-12-03T07:38:51Z"
+    },
+    {
+      "id": "f10",
+      "page": "p2",
+      "x": 3800,
+      "y": 1250,
+      "file": "b-getup/03-pressure.html",
+      "w": 1440,
+      "h": 900,
+      "label": "B · GET UP.",
+      "screen": "pressure",
+      "by": "claude",
+      "at": "2026-12-03T07:39:39Z"
+    },
+    {
+      "id": "f11",
+      "page": "p2",
+      "x": 1900,
+      "y": 2500,
+      "file": "c-quest/02-nudge.html",
+      "w": 1440,
+      "h": 900,
+      "label": "C · Spine Quest",
+      "screen": "nudge",
+      "by": "claude",
+      "at": "2026-12-03T07:40:04Z"
+    },
+    {
+      "id": "f12",
+      "page": "p2",
+      "x": 1900,
+      "y": 0,
+      "file": "a-noodle/02-nudge.html",
+      "w": 1440,
+      "h": 900,
+      "label": "A · Noodle",
+      "screen": "nudge",
+      "by": "claude",
+      "at": "2026-12-03T07:40:35Z"
+    },
+    {
+      "id": "f13",
+      "page": "p2",
+      "x": 5700,
+      "y": 1250,
+      "file": "b-getup/04-takeover.html",
+      "w": 1680,
+      "h": 1050,
+      "label": "B · GET UP.",
+      "screen": "takeover",
+      "by": "claude",
+      "at": "2026-12-03T07:40:56Z"
+    },
+    {
+      "id": "f14",
+      "page": "p2",
+      "x": 3800,
+      "y": 2500,
+      "file": "c-quest/03-pressure.html",
+      "w": 1440,
+      "h": 900,
+      "label": "C · Spine Quest",
+      "screen": "pressure",
+      "by": "claude",
+      "at": "2026-12-03T07:41:41Z"
+    },
+    {
+      "id": "f15",
+      "page": "p2",
+      "x": 3800,
+      "y": 0,
+      "file": "a-noodle/03-pressure.html",
+      "w": 1440,
+      "h": 900,
+      "label": "A · Noodle",
+      "screen": "pressure",
+      "by": "claude",
+      "at": "2026-12-03T07:41:57Z",
+      "ch": 906
+    },
+    {
+      "id": "f16",
+      "page": "p2",
+      "x": 7600,
+      "y": 1250,
+      "file": "b-getup/05-quiet.html",
+      "w": 1440,
+      "h": 900,
+      "label": "B · GET UP.",
+      "screen": "quiet",
+      "by": "claude",
+      "at": "2026-12-03T07:43:08Z"
+    },
+    {
+      "id": "f17",
+      "page": "p2",
+      "x": 5700,
+      "y": 2500,
+      "file": "c-quest/04-takeover.html",
+      "w": 1680,
+      "h": 1050,
+      "label": "C · Spine Quest",
+      "screen": "takeover",
+      "by": "claude",
+      "at": "2026-12-03T07:43:38Z"
+    },
+    {
+      "id": "f18",
+      "page": "p2",
+      "x": 5700,
+      "y": 0,
+      "file": "a-noodle/04-takeover.html",
+      "w": 1680,
+      "h": 1050,
+      "label": "A · Noodle",
+      "screen": "takeover",
+      "by": "claude",
+      "at": "2026-12-03T07:44:26Z",
+      "ch": 1056
+    },
+    {
+      "id": "f19",
+      "page": "p2",
+      "x": 9500,
+      "y": 1250,
+      "file": "b-getup/06-stats.html",
+      "w": 1200,
+      "h": 820,
+      "label": "B · GET UP.",
+      "screen": "stats",
+      "by": "claude",
+      "at": "2026-12-03T07:44:32Z"
+    },
+    {
+      "id": "f20",
+      "page": "p2",
+      "x": 7600,
+      "y": 2500,
+      "file": "c-quest/05-quiet.html",
+      "w": 1440,
+      "h": 900,
+      "label": "C · Spine Quest",
+      "screen": "quiet",
+      "by": "claude",
+      "at": "2026-12-03T07:45:48Z"
+    },
+    {
+      "id": "f21",
+      "page": "p2",
+      "x": 7600,
+      "y": 0,
+      "file": "a-noodle/05-quiet.html",
+      "w": 1440,
+      "h": 900,
+      "label": "A · Noodle",
+      "screen": "quiet",
+      "by": "claude",
+      "at": "2026-12-03T07:46:13Z"
+    },
+    {
+      "id": "f22",
+      "page": "p2",
+      "x": 9500,
+      "y": 2500,
+      "file": "c-quest/06-stats.html",
+      "w": 1200,
+      "h": 820,
+      "label": "C · Spine Quest",
+      "screen": "stats",
+      "by": "claude",
+      "at": "2026-12-03T07:47:20Z"
+    },
+    {
+      "id": "f23",
+      "page": "p2",
+      "x": 9495,
+      "y": -8,
+      "file": "a-noodle/06-stats.html",
+      "w": 1200,
+      "h": 820,
+      "label": "A · Noodle",
+      "screen": "stats",
+      "by": "claude",
+      "at": "2026-12-03T07:49:38Z"
+    },
+    {
+      "id": "f24",
+      "page": "p3",
+      "x": 1500,
+      "y": 0,
+      "file": "00-plan/01-features.html",
+      "w": 1600,
+      "h": 1350,
+      "label": "Feature map",
+      "by": "claude",
+      "at": "2026-12-03T07:53:06Z"
+    }
+  ],
+  "arrows": [
+    {
+      "id": "a1",
+      "from": "f2",
+      "to": "f3",
+      "label": "how a break escalates",
+      "by": "claude"
+    },
+    {
+      "id": "a2",
+      "from": "f3",
+      "to": "f4",
+      "label": "when the timing is bad",
+      "by": "claude"
+    }
+  ],
+  "notes": [],
+  "sections": [],
+  "variantGroups": [
+    {
+      "id": "vg1",
+      "page": "p2",
+      "title": "01 Top bar and popover",
+      "frames": [
+        "f9",
+        "f5",
+        "f6"
+      ],
+      "by": "claude"
+    },
+    {
+      "id": "vg2",
+      "page": "p2",
+      "title": "02 Nudge and nag",
+      "frames": [
+        "f12",
+        "f8",
+        "f11"
+      ],
+      "by": "claude"
+    },
+    {
+      "id": "vg3",
+      "page": "p2",
+      "title": "03 Pressure",
+      "frames": [
+        "f15",
+        "f10",
+        "f14"
+      ],
+      "by": "claude"
+    },
+    {
+      "id": "vg4",
+      "page": "p2",
+      "title": "04 Takeover, both monitors",
+      "frames": [
+        "f18",
+        "f13",
+        "f17"
+      ],
+      "by": "claude"
+    },
+    {
+      "id": "vg5",
+      "page": "p2",
+      "title": "05 Quiet reminders",
+      "frames": [
+        "f21",
+        "f16",
+        "f20"
+      ],
+      "by": "claude"
+    },
+    {
+      "id": "vg6",
+      "page": "p2",
+      "title": "06 Stats",
+      "frames": [
+        "f23",
+        "f19",
+        "f22"
+      ],
+      "by": "claude"
+    }
+  ],
+  "decisions": {}
+}

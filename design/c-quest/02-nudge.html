@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1440x900">
+<title>Spine Quest . nudge and nag</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Ubuntu:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+html, body { width: 1440px; height: 900px; background: #05040f; }
+.half { position: absolute; top: 0; width: 716px; height: 900px; overflow: hidden; }
+.half.l { left: 0; } .half.r { left: 724px; }
+.divider { position: absolute; left: 716px; top: 0; width: 8px; height: 900px; background: repeating-linear-gradient(#ff2a8a 0 8px, #05040f 8px 16px); opacity: .7; }
+.ed { left: 22px; top: 56px; width: 672px; height: 790px; }
+.ed .tabs { height: 34px; background: #1b1a23; display: flex; font-family: var(--f-gnome); font-size: 13px; color: #8f8da3; }
+.ed .tabs div { padding: 9px 16px; } .ed .tabs .on { background: #16151d; color: #e6e4f2; }
+.term { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; background: #0f0e15; border-top: 1px solid #2a2936; font-family: var(--f-body); font-size: 12.5px; line-height: 20px; color: #a9a7bd; padding: 10px 16px; white-space: pre; }
+.term .g { color: #7fd88f; } .term .p { color: #82aaff; }
+
+.lvl { position: absolute; left: 22px; bottom: 14px; display: flex; align-items: center; gap: 12px; z-index: 45; }
+.lvl .n { font-family: var(--f-num); font-size: 15px; background: var(--coin); color: #1a1000; padding: 5px 10px 4px; }
+.lvl .w { font-family: var(--f-pix); font-size: 18px; font-weight: 600; }
+.lvl .d { font-size: 12px; color: var(--ink-2); }
+
+/* LEVEL 2 nudge card */
+.nudge { position: absolute; top: 44px; right: 14px; width: 368px; z-index: 30; }
+.nudge .arrow, .nag .arrow { position: absolute; top: -9px; width: 20px; height: 10px; }
+.nudge .card { --bd: var(--cyan); background: #120f3d; padding: 0; }
+.nudge .top { display: flex; align-items: center; gap: 10px; background: var(--cyan); color: #02242a; padding: 7px 12px 6px; }
+.nudge .top .t { font-family: var(--f-pix); font-size: 18px; font-weight: 700; }
+.nudge .top .x { margin-left: auto; font-family: var(--f-tag); font-size: 11px; }
+.nudge .body { padding: 14px 16px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+.nudge h3 { margin: 0; font-family: var(--f-pix); font-size: 26px; font-weight: 600; line-height: 1.05; }
+.nudge p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); grid-column: 1 / -1; }
+.reward { display: flex; gap: 10px; align-items: center; margin-top: 12px; grid-column: 1 / -1; font-size: 12px; color: var(--ink-2); }
+.reward .xp { white-space: nowrap; display: flex; align-items: center; gap: 6px; font-family: var(--f-num); font-size: 16px; color: var(--coin); background: #2a2008; padding: 4px 8px; box-shadow: 0 0 0 2px #5a4200; }
+.reward .cost { color: #ff8fab; }
+.nudge .acts { display: flex; gap: 12px; margin-top: 16px; grid-column: 1 / -1; }
+.nudge .acts .btn { flex: 1; font-size: 16px; padding: 8px 8px 10px; }
+.fuse { grid-column: 1 / -1; margin-top: 14px; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink-3); }
+.fuse .bar i { --sw: 13px; --sh: 6px; }
+.fuse .bar i.on { --seg: var(--cyan); }
+
+/* LEVEL 3 nag */
+.r .shade { position: absolute; inset: 32px 0 0 0; background: rgba(8,4,30,.5); z-index: 20; }
+.nag { position: absolute; top: 96px; left: 50px; width: 616px; z-index: 30; }
+.nag .card { --bd: var(--hp-lo); --px: 6px; background: #1a0b2e; }
+.nag .top { height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 16px;
+  background: repeating-linear-gradient(-45deg, #ff2e63 0 14px, #c8104a 14px 28px); color: #fff; }
+.nag .top .t { font-family: var(--f-pix); font-size: 24px; font-weight: 700; text-shadow: 3px 3px 0 #5a0020; }
+.nag .top .snd { margin-left: auto; display: flex; align-items: center; gap: 8px; font-family: var(--f-tag); font-size: 12px; background: rgba(0,0,0,.45); padding: 5px 8px; }
+.nag .main { display: grid; grid-template-columns: 1fr 170px; gap: 18px; padding: 20px 24px 8px; }
+.nag h3 { margin: 0; font-family: var(--f-pix); font-size: 46px; font-weight: 700; line-height: 1; }
+.nag h3 span { color: var(--hp-lo); }
+.nag p { margin: 12px 0 0; font-size: 14px; line-height: 1.55; color: #e2d9f3; }
+.boss { position: relative; display: grid; place-items: center; align-content: center; gap: 10px; }
+.boss .spr { animation: bob 1s steps(2) infinite; filter: drop-shadow(6px 6px 0 rgba(0,0,0,.5)); }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+.boss .nm { font-family: var(--f-tag); font-size: 11px; color: #ff8fab; text-align: center; }
+.drop { display: flex; align-items: center; gap: 14px; margin: 6px 24px 0; padding: 12px 14px; background: #0e0624; box-shadow: 0 0 0 3px #3e1550; }
+.drop .old { font-family: var(--f-num); font-size: 20px; color: #6a5a7a; text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: var(--hp-lo); }
+.drop .new { white-space: nowrap; display: flex; align-items: center; gap: 8px; font-family: var(--f-num); font-size: 30px; color: var(--coin); }
+.drop .why { font-size: 12px; color: var(--ink-2); line-height: 1.45; }
+.drop .down { font-family: var(--f-num); color: var(--hp-lo); font-size: 18px; animation: blink .6s steps(1) infinite; }
+.nag .acts { display: flex; gap: 16px; padding: 22px 24px 20px; align-items: center; }
+.nag .acts .btn { font-size: 19px; padding: 11px 18px 13px; }
+.nag .acts .skip { margin-left: auto; font-size: 12px; color: #ff8fab; text-align: right; line-height: 1.4; }
+.nag .acts .skip b { font-family: var(--f-pix); font-size: 15px; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.both { position: absolute; z-index: 31; left: 50px; top: 586px; width: 616px; display: flex; gap: 22px; align-items: center; font-size: 13px; line-height: 1.5; color: var(--ink-2); padding: 16px 18px; background: rgba(5,4,15,.75); box-shadow: 0 0 0 2px #3e1550; }
+.both h4 { margin: 0 0 4px; font-family: var(--f-pix); font-size: 18px; color: #fff; font-weight: 600; }
+.pm { width: 76px; height: 122px; background: #0b0920; box-shadow: 0 0 0 4px #2b2740; position: relative; flex: none; }
+.pm .bar0 { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: #000; }
+.pm .cd { position: absolute; left: 7px; right: 7px; top: 22px; height: 54px; background: #1a0b2e; box-shadow: 0 0 0 2px #ff2e63; }
+.pm .cd::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: repeating-linear-gradient(-45deg, #ff2e63 0 4px, #c8104a 4px 8px); }
+.pm .cd::after { content: ""; position: absolute; left: 6px; top: 16px; width: 34px; height: 5px; background: #fff; box-shadow: 0 9px 0 #ff2e63, 0 22px 0 var(--coin); }
+.lm { width: 150px; height: 86px; background: #0b0920; box-shadow: 0 0 0 4px #2b2740; position: relative; flex: none; }
+.lm .cd { position: absolute; left: 24px; right: 24px; top: 12px; height: 60px; background: #1a0b2e; box-shadow: 0 0 0 2px #ff2e63; }
+.lm .cd::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: repeating-linear-gradient(-45deg, #ff2e63 0 4px, #c8104a 4px 8px); }
+.lm .cd::after { content: ""; position: absolute; left: 6px; top: 18px; width: 50px; height: 6px; background: #fff; box-shadow: 0 10px 0 #ff2e63, 0 24px 0 var(--coin); }
+.both .mons { display: flex; gap: 6px; align-items: flex-end; }
+.both .mons b { display: block; background: #1a0b2e; box-shadow: 0 0 0 2px #ff2e63; position: relative; }
+.both .mons b::after { content: ""; position: absolute; left: 30%; right: 30%; top: 25%; bottom: 35%; background: #ff2e63; }
+.ind.over { background: rgba(255,46,99,.4); }
+.ind.over .t { color: #ffd0dc; }
+</style>
+</head>
+<body>
+
+<!-- LEFT: level 2 nudge -->
+<div class="half l wall scan">
+  <div class="topbar">
+    <div class="ws"><b class="cur"></b><b></b><b></b></div>
+    <div class="clock">Thu 3 Dec&nbsp;&nbsp;14:41</div>
+    <div class="right">
+      <div class="ind due-bg" style="background:rgba(255,46,99,.3)"><span class="bang">!</span><div class="hp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="t" style="color:#ff6b8e">NOW</span></div>
+      <div class="sys">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13.5 1 6a10 10 0 0 1 14 0z" fill="#f2f2f2"/></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#f2f2f2"/><path d="M11 5.5a4 4 0 0 1 0 5M12.8 3.5a7 7 0 0 1 0 9" stroke="#f2f2f2" stroke-width="1.5" fill="none"/></svg>
+        <svg width="22" height="16" viewBox="0 0 22 16"><rect x="1" y="4" width="17" height="9" rx="2" stroke="#f2f2f2" stroke-width="1.5" fill="none"/><rect x="3" y="6" width="10" height="5" fill="#f2f2f2"/><rect x="19" y="7" width="2" height="3" fill="#f2f2f2"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="win ed">
+    <div class="hb"><div class="dots"><b></b></div><div class="tt">retry.py . api . Code</div><div class="dots"><b></b><b></b><b></b></div></div>
+    <div class="tabs"><div>invoice_sync.py</div><div class="on">retry.py</div></div>
+<div class="code"><span class="ln">12</span><span class="k">class</span> <span class="f">RetryPolicy</span>:
+<span class="ln">13</span>    max_attempts: <span class="f">int</span> = <span class="n">5</span>
+<span class="ln">14</span>    base_delay: <span class="f">float</span> = <span class="n">0.5</span>
+<span class="ln">15</span>
+<span class="ln">16</span>    <span class="k">def</span> <span class="f">should_retry</span>(self, err, attempt):
+<span class="ln">17</span>        <span class="k">if</span> attempt &gt;= self.max_attempts:
+<span class="ln">18</span>            <span class="k">return</span> <span class="k">False</span>
+<span class="ln">19</span>        <span class="c"># 429 means slow down. relatable.</span>
+<span class="ln">20</span>        <span class="k">return</span> err.status <span class="k">in</span> (<span class="n">429</span>, <span class="n">502</span>, <span class="n">503</span>)
+<span class="ln">21</span>
+<span class="cur"><span class="ln">22</span>    <span class="k">def</span> <span class="f">delay</span>(self, attempt):                 </span>
+<span class="ln">23</span>        jitter = random.<span class="f">uniform</span>(<span class="n">0</span>, <span class="n">0.1</span>)
+<span class="ln">24</span>        <span class="k">return</span> self.base_delay * <span class="n">2</span> ** attempt + jitter
+<span class="ln">25</span>
+<span class="ln">26</span>
+<span class="ln">27</span><span class="k">def</span> <span class="f">with_retry</span>(fn):
+<span class="ln">28</span>    <span class="s">"""Wrap fn. Try again. Never stand up."""</span>
+<span class="ln">29</span>    <span class="k">async def</span> <span class="f">inner</span>(*a, **kw):
+<span class="ln">30</span>        attempt = <span class="n">0</span>
+<span class="ln">31</span>        <span class="k">while</span> <span class="k">True</span>:
+<span class="ln">32</span>            <span class="k">try</span>:
+<span class="ln">33</span>                <span class="k">return</span> <span class="k">await</span> <span class="f">fn</span>(*a, **kw)
+</div>
+    <div class="term"><span class="p">~/api $</span> pytest tests/test_sync.py -q
+<span class="g">........................</span>                         [100%]
+<span class="g">24 passed in 3.81s</span>
+<span class="p">~/api $</span> git commit -am "one more commit"
+[main 4c1e9a2] one more commit
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+<span class="p">~/api $</span> <span class="cur"> </span></div>
+  </div>
+
+  <div class="nudge">
+    <svg class="arrow" style="right:170px" viewBox="0 0 20 10" shape-rendering="crispEdges"><path d="M8 0h4v2h2v2h2v2h2v2h2v2H0V8h2V6h2V4h2V2h2z" fill="#2de2e6"/></svg>
+    <div class="card pbox">
+      <div class="top"><svg class="spr" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M3 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#ffd23f" d="M3 1h1v1h-1zM3 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z"/></svg><span class="t">New quest</span><span class="x">Lv 2 . nudge</span></div>
+      <div class="body">
+        <h3>Leave the chair</h3>
+        <p>Spine HP is at zero. Walk anywhere for 5 minutes. The kettle counts. The fridge counts twice.</p>
+        <div class="reward"><span class="xp"><svg class="spr" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1z"/><path fill="#ffd23f" d="M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1z"/><path fill="#fff3b0" d="M2 2h1v1h-1zM2 3h1v1h-1z"/><path fill="#e39a00" d="M4 2h1v1h-1zM6 2h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1z"/></svg>+50 XP</span><span class="cost">Snooze = 5 more min of damage</span></div>
+        <div class="acts"><span class="btn cyan">Accept quest</span><span class="btn ghost">Snooze <span class="num">5</span> min <span class="sub">2 left</span></span></div>
+        <div class="fuse"><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><span><span class="num" style="color:var(--cyan)">14s</span> left, then ignored</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lvl"><span class="n">Lv 2</span><span class="w">Nudge</span><span class="d">Due at 14:41. Dropped after a 3 second gap in your typing.</span></div>
+</div>
+
+<div class="divider"></div>
+
+<!-- RIGHT: level 3 nag -->
+<div class="half r wall scan">
+  <div class="topbar">
+    <div class="ws"><b class="cur"></b><b></b><b></b></div>
+    <div class="clock">Thu 3 Dec&nbsp;&nbsp;14:44</div>
+    <div class="right">
+      <div class="ind over"><span class="bang blink">!</span><span style="display:grid;place-items:center"><svg class="spr" viewBox="0 0 9 11" width="18" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM4 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1z"/><path fill="#4a3d9e" d="M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z"/><path fill="#ff2e63" d="M2 2h1v1h-1zM6 2h1v1h-1z"/></svg></span><span class="t">+3M</span></div>
+      <div class="sys">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13.5 1 6a10 10 0 0 1 14 0z" fill="#f2f2f2"/></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#f2f2f2"/><path d="M11 5.5a4 4 0 0 1 0 5M12.8 3.5a7 7 0 0 1 0 9" stroke="#f2f2f2" stroke-width="1.5" fill="none"/></svg>
+        <svg width="22" height="16" viewBox="0 0 22 16"><rect x="1" y="4" width="17" height="9" rx="2" stroke="#f2f2f2" stroke-width="1.5" fill="none"/><rect x="3" y="6" width="10" height="5" fill="#f2f2f2"/><rect x="19" y="7" width="2" height="3" fill="#f2f2f2"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="win ed">
+    <div class="hb"><div class="dots"><b></b></div><div class="tt">retry.py . api . Code</div><div class="dots"><b></b><b></b><b></b></div></div>
+    <div class="tabs"><div>invoice_sync.py</div><div class="on">retry.py</div></div>
+<div class="code"><span class="ln">22</span>    <span class="k">def</span> <span class="f">delay</span>(self, attempt):
+<span class="ln">23</span>        jitter = random.<span class="f">uniform</span>(<span class="n">0</span>, <span class="n">0.1</span>)
+<span class="ln">24</span>        <span class="k">return</span> self.base_delay * <span class="n">2</span> ** attempt + jitter
+<span class="ln">25</span>
+<span class="ln">26</span>
+<span class="ln">27</span><span class="k">def</span> <span class="f">with_retry</span>(fn):
+<span class="ln">28</span>    <span class="s">"""Wrap fn. Try again. Never stand up."""</span>
+<span class="ln">29</span>    <span class="k">async def</span> <span class="f">inner</span>(*a, **kw):
+<span class="ln">30</span>        attempt = <span class="n">0</span>
+<span class="ln">31</span>        <span class="k">while</span> <span class="k">True</span>:
+<span class="ln">32</span>            <span class="k">try</span>:
+<span class="ln">33</span>                <span class="k">return</span> <span class="k">await</span> <span class="f">fn</span>(*a, **kw)
+<span class="ln">34</span>            <span class="k">except</span> <span class="f">SyncError</span> <span class="k">as</span> err:
+<span class="ln">35</span>                <span class="k">if not</span> policy.<span class="f">should_retry</span>(err, attempt):
+<span class="ln">36</span>                    <span class="k">raise</span>
+<span class="ln">37</span>                <span class="k">await</span> asyncio.<span class="f">sleep</span>(policy.<span class="f">delay</span>(attempt))
+<span class="ln">38</span>                attempt += <span class="n">1</span>
+</div>
+  </div>
+  <div class="shade"></div>
+
+  <div class="nag">
+    <svg class="arrow" style="right:-1px;display:none" viewBox="0 0 20 10"></svg>
+    <div class="card pbox">
+      <div class="top"><span class="t">Urgent quest</span><span class="t" style="font-size:22px;color:var(--coin)">!!</span><span class="snd"><svg class="spr" viewBox="0 0 9 8" width="18" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M4 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM0 5h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM4 7h1v1h-1z"/><path fill="#fff6ee" d="M3 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM3 5h1v1h-1z"/></svg> bwomp</span></div>
+      <div class="main">
+        <div>
+          <h3>Leave the chair.<br><span>Still.</span></h3>
+          <p>3 minutes ago you said "one more commit". The commit landed. You did not. The chair has noticed you are comfortable and it is getting ideas.</p>
+        </div>
+        <div class="boss"><svg class="spr" viewBox="0 0 24 33" width="120" height="165" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM3 1h1v1h-1zM20 1h1v1h-1zM2 2h1v1h-1zM21 2h1v1h-1zM2 3h1v1h-1zM21 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM21 4h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM21 5h1v1h-1zM2 6h1v1h-1zM21 6h1v1h-1zM2 7h1v1h-1zM21 7h1v1h-1zM2 8h1v1h-1zM21 8h1v1h-1zM2 9h1v1h-1zM21 9h1v1h-1zM2 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM21 10h1v1h-1zM2 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM21 12h1v1h-1zM2 13h1v1h-1zM21 13h1v1h-1zM2 14h1v1h-1zM21 14h1v1h-1zM3 15h1v1h-1zM20 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM10 17h1v1h-1zM13 17h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM10 19h1v1h-1zM13 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM1 21h1v1h-1zM3 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM1 22h1v1h-1zM3 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM1 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM10 25h1v1h-1zM13 25h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM3 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM2 28h1v1h-1zM21 28h1v1h-1zM2 29h1v1h-1zM21 29h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM1 31h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM19 31h1v1h-1zM22 31h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM21 32h1v1h-1zM22 32h1v1h-1z"/><path fill="#a99cff" d="M4 1h1v1h-1zM19 1h1v1h-1zM3 2h1v1h-1zM20 2h1v1h-1zM4 21h1v1h-1zM19 21h1v1h-1z"/><path fill="#7465dc" d="M5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM4 2h1v1h-1zM19 2h1v1h-1zM3 3h1v1h-1zM20 3h1v1h-1zM3 4h1v1h-1zM20 4h1v1h-1zM3 5h1v1h-1zM20 5h1v1h-1zM3 6h1v1h-1zM20 6h1v1h-1zM3 7h1v1h-1zM20 7h1v1h-1zM3 8h1v1h-1zM20 8h1v1h-1zM3 9h1v1h-1zM20 9h1v1h-1zM3 10h1v1h-1zM20 10h1v1h-1zM3 11h1v1h-1zM20 11h1v1h-1zM3 12h1v1h-1zM20 12h1v1h-1zM3 13h1v1h-1zM20 13h1v1h-1zM4 14h1v1h-1zM19 14h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1z"/><path fill="#4a3d9e" d="M5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM4 10h1v1h-1zM19 10h1v1h-1zM4 11h1v1h-1zM19 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1z"/><path fill="#ff2e63" d="M6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM6 7h1v1h-1zM8 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1z"/><path fill="#9e1240" d="M9 6h1v1h-1zM14 6h1v1h-1zM9 7h1v1h-1zM14 7h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1z"/><path fill="#fff6ee" d="M7 7h1v1h-1zM16 7h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1z"/><path fill="#2a2360" d="M3 14h1v1h-1zM20 14h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM2 31h1v1h-1zM3 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1z"/><path fill="#6e6a9c" d="M11 17h1v1h-1zM12 17h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1z"/><path fill="#c4c1e4" d="M2 19h1v1h-1zM21 19h1v1h-1zM2 20h1v1h-1zM21 20h1v1h-1zM2 21h1v1h-1zM21 21h1v1h-1zM2 22h1v1h-1zM21 22h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM11 26h1v1h-1zM12 26h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1z"/></svg><span class="nm">The chair . warming up</span></div>
+      </div>
+      <div class="drop">
+        <span class="old">+50</span>
+        <span class="down">&#9660;</span>
+        <span class="new"><svg class="spr" viewBox="0 0 8 8" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1z"/><path fill="#ffd23f" d="M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1z"/><path fill="#fff3b0" d="M2 2h1v1h-1zM2 3h1v1h-1z"/><path fill="#e39a00" d="M4 2h1v1h-1zM6 2h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1z"/></svg>+44 XP</span>
+        <span class="why">Reward drops 2 XP for every minute you keep sitting. It never goes below zero. Your back might.</span>
+      </div>
+      <div class="acts">
+        <span class="btn">Accept quest</span>
+        <span class="btn ghost">Snooze <span class="num">5</span> min <span class="sub">last offer</span></span>
+        <span class="skip"><b>Skip</b><br>costs the combo</span>
+      </div>
+    </div>
+  </div>
+  <div class="both">
+    <div class="lm"><div class="cd"></div></div><div class="pm"><div class="cd"></div></div>
+    <div><h4>Both screens. One sound.</h4>The nag shows on the landscape and the portrait monitor at once. Looking at the other screen is not a strategy.</div>
+  </div>
+
+  <div class="lvl"><span class="n" style="background:var(--hp-lo);color:#fff">Lv 3</span><span class="w">Nag</span><span class="d">Nudge ignored for 3 minutes. Card gets bigger and louder.</span></div>
+</div>
+</body>
+</html>

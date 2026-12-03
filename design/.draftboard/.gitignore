@@ -1,0 +1,11 @@
+# the running server: its address and log; the hooks' state, record and run output
+server.json
+server.log
+server.lock
+*.tmp
+wake.json
+hooks.log
+hooks.log.1
+mcp.json
+runs/
+thumbs/

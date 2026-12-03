@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1600x1180">
+<title>Feature map</title>
+<link rel="stylesheet" href="plan.css">
+<style>
+  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+  .facts { display: grid; gap: 6px; font-size: 13px; text-align: right; color: var(--muted); }
+  .cycle { margin-top: 20px; padding: 18px 26px 16px; }
+  .track { position: relative; height: 54px; margin: 46px 0 34px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); overflow: visible; }
+  .work { position: absolute; top: 0; bottom: 0; left: 0; width: 90.9%; border-radius: 12px 0 0 12px;
+          background: repeating-linear-gradient(115deg, transparent 0 14px, rgba(255,255,255,.035) 14px 28px); }
+  .brk { position: absolute; top: -1px; bottom: -1px; left: 90.9%; right: -1px; background: var(--move); border-radius: 0 12px 12px 0;
+         color: #1a1200; font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+  .pin { position: absolute; top: -38px; transform: translateX(-50%); text-align: center; font-size: 12px; white-space: nowrap; }
+  .pin::after { content: ""; position: absolute; left: 50%; top: 24px; width: 2px; height: 68px; background: currentColor; opacity: .75; }
+  .pin.low { top: auto; bottom: -34px; }
+  .pin.low::after { top: auto; bottom: 22px; height: 16px; opacity: .5; }
+  .tick { position: absolute; bottom: -24px; transform: translateX(-50%); font-size: 11px; color: var(--muted); }
+  .legend { display: flex; gap: 22px; flex-wrap: nowrap; white-space: nowrap; font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+  .card h2 { display: flex; align-items: center; gap: 10px; }
+  .num { font-family: "DM Mono", monospace; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 7px; padding: 1px 7px; }
+  .dirs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 12px; }
+  .dir { border-radius: 16px; padding: 15px 20px; }
+  .dir h2 { font-size: 26px; }
+  .dir p { margin-top: 6px; font-size: 14px; }
+  .a { background: #2b2118; border: 1px solid #5a4126; } .a h2 { color: #ffc98a; }
+  .b { background: #f3ff4a; border: 1px solid #f3ff4a; } .b h2, .b p, .b .kicker { color: #111; }
+  .c { background: #11162e; border: 1px solid #3a4aa8; } .c h2 { color: #7df9ff; font-family: "DM Mono", monospace; }
+  body { padding: 30px 52px; }
+  h1 { font-size: 40px; }
+  .card { padding: 15px 20px; }
+  .sec { margin-top: 20px; display: flex; align-items: baseline; gap: 14px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="kicker">Break reminder for Ubuntu · plan v1</div>
+      <h1>You sit for hours.<br>This thing won't let you.</h1>
+      <p class="lede">It lives in the GNOME top bar, runs on a fixed rhythm, and gets louder and sillier the longer you ignore it. Below is what it does. The other pages show how it escalates and three personalities to pick from.</p>
+    </div>
+    <div class="facts mono">
+      <span>Ubuntu 26.04 · GNOME 50 · Wayland</span>
+      <span>2 monitors, one portrait</span>
+      <span>dark theme first</span>
+    </div>
+  </div>
+
+  <div class="card cycle">
+    <div class="kicker">One cycle, 55 minutes. It repeats all day.</div>
+    <div class="track">
+      <div class="work"></div>
+      <div class="brk">5 min</div>
+      <div class="pin" style="left:36.4%; color:var(--eye)"><b>Eye break</b> · 20 s</div>
+      <div class="pin" style="left:72.7%; color:var(--eye)"><b>Eye break</b> · 20 s</div>
+      <div class="pin" style="left:90.9%; color:var(--move)"><b>Move break</b></div>
+      <div class="pin low" style="left:18.2%; color:var(--posture)">posture wiggle</div>
+      <div class="pin low" style="left:54.5%; color:var(--posture)">posture wiggle</div>
+      <div class="pin low" style="left:95.5%; color:var(--water)">water</div>
+      <span class="tick mono" style="left:0">0</span>
+      <span class="tick mono" style="left:36.4%">20</span>
+      <span class="tick mono" style="left:72.7%">40</span>
+      <span class="tick mono" style="left:90.9%">50</span>
+      <span class="tick mono" style="left:100%">55</span>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--eye)"></i>Eye break. Look 6 m away for 20 s. Never blocks.</span>
+      <span><i class="dot" style="background:var(--move)"></i>Move break. Stand up for 5 min. The one that escalates.</span>
+      <span><i class="dot" style="background:var(--posture)"></i>Posture. A 2 s wiggle in the bar.</span>
+      <span><i class="dot" style="background:var(--water)"></i>Water. Rides along with the move break.</span>
+    </div>
+    <p style="margin-top:12px; font-size:13.5px">Rule behind the spacing. You never get more than one interruption every 20 minutes. Posture and water piggyback on things that already happen, so four kinds of reminder feel like two.</p>
+  </div>
+
+  <div class="sec"><h2>What it does</h2><span class="kicker">six parts</span></div>
+  <div class="grid">
+    <div class="card">
+      <h2><span class="num">1</span>Top bar home</h2>
+      <ul>
+        <li>An indicator beside the system tray shows time left and <b>how overdue you are</b> at a glance.</li>
+        <li>Click it for a popover with the next break, today's score and quick actions.</li>
+        <li>Actions are <b>break now</b>, snooze, hold for a meeting, and settings.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2><span class="num">2</span>Fixed rhythm</h2>
+      <ul>
+        <li>Defaults are 20 / 20 s for eyes and 50 / 5 min for moving. Both are adjustable.</li>
+        <li>The timer starts at login and runs on the clock, with no activity guessing.</li>
+        <li>It pauses when the screen locks. Coming back after 5+ minutes away counts as a break.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2><span class="num">3</span>Escalation</h2>
+      <ul>
+        <li>Five levels, from a heads-up in the bar to a <b>takeover of both monitors</b> ten minutes later.</li>
+        <li>Two snoozes of 5 minutes per break. A skip is always possible and always costs you.</li>
+        <li>Nudges wait for a 3 second gap in typing, so they never land mid-sentence.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2><span class="num">4</span>Smart pausing</h2>
+      <ul>
+        <li>It stays quiet while the mic or camera is live, while you share your screen, during fullscreen video, and under Do Not Disturb.</li>
+        <li>The break is <b>held, not cancelled</b>. When the call ends you get it after a minute.</li>
+        <li>Manual hold for 30 or 60 minutes when you need it.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2><span class="num">5</span>Water and posture</h2>
+      <ul>
+        <li>Posture is a wiggle in the bar twice per cycle. Sit up, carry on.</li>
+        <li>Water shows on the break screen. One tap logs a glass, goal of 8 a day.</li>
+        <li>Neither one ever opens a window on its own.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2><span class="num">6</span>Stats and streaks</h2>
+      <ul>
+        <li>Today as a timeline with breaks taken, snoozed and skipped.</li>
+        <li><b>Longest sitting stretch</b> is the headline number, because that is the one your back cares about.</li>
+        <li>A streak counts days where you took at least 80% of your move breaks.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="sec"><h2>Three personalities</h2><span class="kicker">same features, same screens, pick one or mix</span></div>
+  <div class="dirs">
+    <div class="dir a"><div class="kicker">Direction A · mascot</div><h2>Noodle</h2><p>A small creature in your top bar whose posture copies yours. Upright in the morning, slumped at minute 45, a puddle if you skip.</p></div>
+    <div class="dir b"><div class="kicker">Direction B · snark</div><h2>GET UP.</h2><p>No character. Huge type, one loud colour, and copy that gets ruder each time you snooze.</p></div>
+    <div class="dir c"><div class="kicker">Direction C · game</div><h2>SPINE QUEST</h2><p>Your back has a health bar. Breaks are quests, the chair is the boss, streaks pay out loot.</p></div>
+  </div>
+</body>
+</html>

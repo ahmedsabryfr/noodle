@@ -1,0 +1,52 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Mono:wght@400;500&display=swap");
+
+:root {
+  --bg: #12110f;
+  --panel: #1b1a17;
+  --panel-2: #24221e;
+  --line: #36332d;
+  --ink: #f1ede4;
+  --muted: #a39c8e;
+  --eye: #7fd1c7;
+  --move: #ffb347;
+  --water: #6fb3ff;
+  --posture: #c9a0ff;
+  --hot: #ff6b5e;
+  --good: #8fd66b;
+}
+:root[data-theme="light"] {
+  --bg: #f4f1ea;
+  --panel: #ffffff;
+  --panel-2: #ece8de;
+  --line: #d8d2c4;
+  --ink: #1c1a16;
+  --muted: #6a6457;
+  --eye: #17877b;
+  --move: #b86a00;
+  --water: #1f6fc9;
+  --posture: #7a45c9;
+  --hot: #cf3a2c;
+  --good: #3f8a1d;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  padding: 44px 52px;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: "DM Mono", ui-monospace, monospace; }
+.kicker { font-family: "DM Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: 46px; font-weight: 800; letter-spacing: -.02em; line-height: 1.02; margin-top: 8px; }
+h2 { font-size: 21px; font-weight: 800; letter-spacing: -.01em; }
+h3 { font-size: 16px; font-weight: 600; }
+p, li { color: var(--muted); }
+p b, li b { color: var(--ink); font-weight: 600; }
+.lede { font-size: 17px; max-width: 760px; margin-top: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+.card ul { padding-left: 17px; margin-top: 9px; display: grid; gap: 5px; font-size: 14px; }
+.tag { display: inline-block; font-family: "DM Mono", monospace; font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }

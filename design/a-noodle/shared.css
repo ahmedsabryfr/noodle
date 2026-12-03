@@ -1,0 +1,105 @@
+/* Direction A · Noodle. Shared look for all six frames. */
+:root {
+  --bg: #231320;
+  --bg-2: #2e1829;
+  --bg-3: #3b2034;
+  --card: #3a1f33;
+  --card-2: #47263f;
+  --line: rgba(255, 214, 170, .14);
+  --ink: #fff2e0;
+  --muted: #d4b3bf;
+  --dim: #9c7a89;
+  --pasta: #ffc95c;
+  --pasta-deep: #ef9a3c;
+  --pasta-hi: #fff4cf;
+  --outline: #4a1a14;
+  --mint: #7ef0c4;
+  --mint-deep: #2fb98a;
+  --tomato: #ff6f61;
+  --tomato-deep: #d94636;
+  --sky: #8fd6ff;
+  --plum: #c792ea;
+  --bar: #0d090c;
+  --display: "Fredoka", "Baloo 2", "Nunito", "Comic Neue", sans-serif;
+  --text: "Nunito", "Fredoka", "Varela Round", sans-serif;
+  --mono: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; margin: 0; background: var(--bg); color: var(--ink); font-family: var(--text); -webkit-font-smoothing: antialiased; }
+
+/* ---------- wallpaper ---------- */
+.wall {
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    radial-gradient(900px 600px at 78% 18%, rgba(255, 150, 90, .20), transparent 60%),
+    radial-gradient(700px 520px at 12% 88%, rgba(199, 146, 234, .20), transparent 60%),
+    radial-gradient(500px 400px at 40% 40%, rgba(255, 201, 92, .06), transparent 70%),
+    linear-gradient(160deg, #3a1a30 0%, #261322 55%, #1d0f1a 100%);
+}
+.wall .squiggle { position: absolute; opacity: .10; }
+
+/* ---------- GNOME top bar ---------- */
+.topbar {
+  position: absolute; left: 0; right: 0; top: 0; height: 32px; background: var(--bar);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
+  font-family: "Cantarell", "Nunito", sans-serif; font-size: 14.5px; font-weight: 700; color: #f2ecee; z-index: 50;
+}
+.topbar .ws { display: flex; align-items: center; gap: 5px; padding: 0 8px; height: 22px; border-radius: 99px; }
+.topbar .ws i { display: block; width: 7px; height: 7px; border-radius: 99px; background: #8a7f86; }
+.topbar .ws i.on { width: 30px; background: #f2ecee; }
+.topbar .clock { position: absolute; left: 50%; transform: translateX(-50%); padding: 3px 12px; border-radius: 99px; letter-spacing: .1px; white-space: pre; }
+.topbar .right { display: flex; align-items: center; gap: 6px; }
+.topbar .sys { display: flex; align-items: center; gap: 9px; padding: 3px 10px; height: 24px; border-radius: 99px; }
+.topbar .sys svg { width: 16px; height: 16px; display: block; }
+
+/* the indicator */
+.ind {
+  display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px 0 6px; border-radius: 99px;
+  font-family: var(--display); font-weight: 600; font-size: 14.5px; color: #f2ecee; position: relative; white-space: nowrap;
+}
+.ind svg { display: block; overflow: visible; }
+.ind.open { background: rgba(255, 255, 255, .16); }
+.ind.warn { color: #ffd88f; }
+.ind.warn::before { content: ""; position: absolute; inset: 0; border-radius: 99px; background: rgba(255, 175, 60, .22); animation: pulse 2.4s ease-in-out infinite; }
+.ind.due { background: #3a1a0c; color: var(--pasta); box-shadow: inset 0 0 0 2px var(--pasta); }
+.ind.late { background: var(--tomato); color: #2e0703; }
+.ind.held { color: #c9f8e6; background: rgba(126, 240, 196, .12); }
+.ind.brk { background: var(--mint); color: #08321f; }
+
+/* ---------- type ---------- */
+.display { font-family: var(--display); font-weight: 600; letter-spacing: -.2px; }
+.kicker { font-family: var(--display); font-weight: 500; font-size: 12.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- toy buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 99px;
+  font-family: var(--display); font-weight: 600; font-size: 16px; border: 0; white-space: nowrap; position: relative;
+}
+.btn.go { background: var(--pasta); color: #3b1609; box-shadow: 0 4px 0 var(--pasta-deep), 0 10px 22px rgba(0, 0, 0, .35); }
+.btn.mint { background: var(--mint); color: #08321f; box-shadow: 0 4px 0 var(--mint-deep), 0 10px 22px rgba(0, 0, 0, .35); }
+.btn.ghost { background: rgba(255, 242, 224, .07); color: var(--ink); box-shadow: inset 0 0 0 2px rgba(255, 242, 224, .16); }
+.btn.bad { background: transparent; color: #ffb2a8; box-shadow: inset 0 0 0 2px rgba(255, 111, 97, .45); }
+.btn small { font-family: var(--text); font-weight: 700; font-size: 12px; opacity: .7; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 99px; font-size: 12.5px; font-weight: 800; background: rgba(255, 242, 224, .08); color: var(--muted); }
+
+/* ---------- cards ---------- */
+.card {
+  background: linear-gradient(180deg, var(--card-2), var(--card)); border-radius: 26px; position: relative;
+  box-shadow: 0 1px 0 rgba(255, 230, 200, .12) inset, 0 0 0 1px var(--line), 0 24px 60px rgba(10, 2, 8, .55), 0 6px 14px rgba(10, 2, 8, .35);
+}
+
+/* ---------- motion ---------- */
+@keyframes pulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.025, .975); } }
+@keyframes bounce { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(.97, 1.04); } 60% { transform: scale(1.04, .96); } }
+@keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+@keyframes drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
+.n-breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
+.n-bounce { transform-box: fill-box; transform-origin: 50% 100%; animation: bounce 1.6s ease-in-out infinite; }
+.n-wobble { transform-box: fill-box; transform-origin: 50% 100%; animation: wobble .9s ease-in-out infinite; }
+.n-sway { transform-box: fill-box; transform-origin: 50% 0%; animation: sway 3s ease-in-out infinite; }
+.n-eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 4.5s infinite; }

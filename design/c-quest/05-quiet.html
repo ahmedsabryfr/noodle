@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1440x900">
+<title>Spine Quest . quiet moves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Ubuntu:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+html, body { width: 1440px; height: 900px; }
+body { background: var(--night); }
+.page { position: absolute; inset: 0; padding: 34px 40px; overflow: hidden; }
+.page::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.5px); background-size: 8px 8px; pointer-events: none; }
+.head { display: flex; align-items: flex-end; gap: 24px; position: relative; }
+.head h1 { margin: 0; font-family: var(--f-pix); font-size: 44px; font-weight: 700; line-height: 1; }
+.head h1 span { color: var(--cyan); }
+.head p { margin: 0 0 4px; font-size: 13px; color: var(--ink-2); max-width: 520px; line-height: 1.5; }
+.cols { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 28px; }
+.vg .lab { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.vg .lab .n { font-family: var(--f-num); font-size: 14px; background: var(--coin); color: #1a1000; padding: 4px 8px 3px; }
+.vg .lab h2 { margin: 0; font-family: var(--f-pix); font-size: 24px; font-weight: 600; }
+.vg .lab em { font-style: normal; margin-left: auto; font-family: var(--f-tag); font-size: 11px; color: var(--ink-3); }
+.scr { position: relative; height: 590px; overflow: hidden; box-shadow: 0 0 0 4px #2a2360, 10px 12px 0 4px rgba(0,0,0,.45); }
+.scr .topbar .clock { font-size: 13px; }
+.cap { margin-top: 22px; font-size: 12.5px; line-height: 1.6; color: var(--ink-2); }
+.cap b { color: var(--ink); font-family: var(--f-pix); font-weight: 600; font-size: 15px; }
+
+/* faint editor behind */
+.ed { left: 16px; top: 50px; right: 16px; bottom: 16px; position: absolute; }
+.ed .code { font-size: 12px; line-height: 20px; }
+
+/* A: eye bonus round toast */
+.bonus { position: absolute; right: 12px; top: 44px; width: 296px; z-index: 30; }
+.bonus .card { --bd: var(--cyan); --px: 3px; background: #0d2440; padding: 14px 16px 16px; }
+.bonus .t { display: flex; align-items: center; gap: 12px; }
+.bonus .t .k { font-family: var(--f-tag); font-size: 11px; color: var(--cyan); }
+.bonus .t h3 { margin: 2px 0 0; font-family: var(--f-pix); font-size: 22px; font-weight: 600; }
+.bonus .t .n { margin-left: auto; font-family: var(--f-num); font-size: 34px; color: var(--cyan); line-height: 1; }
+.bonus p { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #cde8f2; }
+.bonus .bar { margin-top: 12px; gap: 2px; }
+.bonus .bar i { --sw: 11px; --sh: 8px; --seg: var(--cyan); }
+.bonus .ft { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: #7fb6c9; }
+.eyes { animation: look 2s steps(1) infinite; }
+@keyframes look { 50% { transform: translateX(3px); } }
+
+/* B: posture wiggle, zoomed bar */
+.zoom { position: absolute; inset: 0; background: #08070f; }
+.zoom .row { position: absolute; left: 0; right: 0; height: 120px; display: flex; align-items: center; justify-content: center; border-bottom: 2px dashed #1e1a40; }
+.zoom .row .f { position: absolute; left: 16px; top: 12px; font-family: var(--f-tag); font-size: 10px; color: var(--ink-3); }
+.zoom .bigbar { background: #0b0b0e; height: 64px; width: 340px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #24222e; position: relative; }
+.zoom .ind { transform: scale(1.9); font-family: var(--f-gnome); color: #f2f2f2; }
+.hp.wig i:nth-child(odd) { transform: translateY(-3px); }
+.hp.wig i:nth-child(even) { transform: translateY(3px); }
+.hp.wig2 i:nth-child(odd) { transform: translateY(2px); }
+.hp.wig2 i:nth-child(even) { transform: translateY(-2px); }
+.hp.live { animation: none; }
+.hp.live i { animation: wig .5s steps(1) infinite; }
+.hp.live i:nth-child(even) { animation-delay: -.25s; }
+@keyframes wig { 0% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.plus { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); font-family: var(--f-num); font-size: 18px; color: var(--hp-hi); white-space: nowrap; background: #0b2a18; padding: 4px 8px; box-shadow: 0 0 0 2px var(--hp-hi); }
+.plus::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -4px; border: 4px solid transparent; border-top-color: var(--hp-hi); }
+.zoom .note { position: absolute; left: 24px; right: 24px; bottom: 22px; display: flex; gap: 16px; align-items: center; }
+.zoom .note p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+.zoom .note p b { font-family: var(--f-pix); font-size: 16px; color: var(--hp-hi); font-weight: 600; display: block; }
+
+/* C: quest resumed */
+.res { position: absolute; right: 12px; top: 44px; width: 340px; z-index: 30; }
+.res .card { --bd: var(--coin); --px: 4px; background: #1d1540; }
+.res .top { display: flex; align-items: center; gap: 10px; padding: 8px 14px 7px; background: var(--coin); color: #1a1000; }
+.res .top .t { font-family: var(--f-pix); font-weight: 700; font-size: 18px; }
+.res .top .x { margin-left: auto; font-family: var(--f-tag); font-size: 10px; }
+.res .body { padding: 14px 16px 16px; }
+.res h3 { margin: 0; font-family: var(--f-pix); font-size: 24px; font-weight: 600; line-height: 1.1; }
+.res p { margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: var(--ink-2); }
+.res .debt { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; background: #120e33; box-shadow: 0 0 0 2px #3b3388; }
+.res .debt .n { font-family: var(--f-num); font-size: 26px; color: var(--coin); line-height: 1; }
+.res .debt span { font-size: 11.5px; color: var(--ink-2); line-height: 1.45; }
+.res .acts { display: flex; gap: 10px; margin-top: 16px; }
+.res .acts .btn { flex: 1; font-size: 15px; padding: 8px 6px 10px; }
+.callend { position: absolute; left: 24px; bottom: 24px; z-index: 30; display: flex; gap: 12px; align-items: center; font-size: 11.5px; color: var(--ink-3); background: rgba(0,0,0,.6); padding: 10px 12px; box-shadow: 0 0 0 2px #2a2360; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <h1>Side moves<span>.</span></h1>
+    <p>Three reminders that never block anything. A bonus round for the eyes, a twitch in the bar for posture, and the quest that waited politely through your call.</p>
+  </div>
+
+  <div class="cols">
+    <!-- A -->
+    <div class="vg">
+      <div class="lab"><span class="n">20s</span><h2>Eye bonus round</h2><em>min 20 and 40</em></div>
+      <div class="scr wall">
+        <div class="topbar">
+          <div class="ws"><b class="cur"></b><b></b></div>
+          <div class="right">
+            <div class="ind" style="background:rgba(45,226,230,.18)"><svg class="spr" viewBox="0 0 11 7" width="22" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1z"/><path fill="#fff6ee" d="M3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1z"/><path fill="#2de2e6" d="M4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1z"/></svg><span class="t" style="color:var(--cyan)">14s</span></div>
+            <div class="sys"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13.5 1 6a10 10 0 0 1 14 0z" fill="#f2f2f2"/></svg><svg width="22" height="16" viewBox="0 0 22 16"><rect x="1" y="4" width="17" height="9" rx="2" stroke="#f2f2f2" stroke-width="1.5" fill="none"/><rect x="3" y="6" width="10" height="5" fill="#f2f2f2"/></svg></div>
+          </div>
+        </div>
+        <div class="win ed">
+          <div class="hb"><div class="tt">test_sync.py . Code</div></div>
+<div class="code"><span class="ln">8</span><span class="k">def</span> <span class="f">test_backoff_caps</span>():
+<span class="ln">9</span>    <span class="k">assert</span> <span class="f">backoff</span>(<span class="n">10</span>) == <span class="n">60</span>
+<span class="ln">10</span>
+<span class="ln">11</span><span class="k">def</span> <span class="f">test_void_skipped</span>(db):
+<span class="ln">12</span>    inv = <span class="f">make_invoice</span>(status=<span class="s">"void"</span>)
+<span class="ln">13</span>    <span class="k">assert</span> <span class="f">sync</span>([inv]) == <span class="n">0</span>
+<span class="ln">14</span>
+<span class="ln">15</span><span class="c"># eyes have been on this line</span>
+<span class="ln">16</span><span class="c"># for 20 minutes straight</span>
+<span class="ln">17</span>
+</div>
+        </div>
+        <div class="bonus">
+          <div class="card pbox">
+            <div class="t"><span class="eyes"><svg class="spr" viewBox="0 0 11 7" width="33" height="21" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1z"/><path fill="#fff6ee" d="M3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1z"/><path fill="#2de2e6" d="M4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1z"/></svg></span><div><div class="k">Bonus round</div><h3>Look far away</h3></div><span class="n">14</span></div>
+            <p>Something 6 m away, for 20 seconds. Out the window is best. The wall behind your monitor is allowed.</p>
+            <div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="ft"><span>Keep typing if you must</span><span>+5 XP</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap"><b>Corner toast, no buttons.</b> It sits under the bar, counts down 20 s and leaves by itself. Your cursor never loses focus. During a call it is dropped, not saved.</p>
+    </div>
+
+    <!-- B -->
+    <div class="vg">
+      <div class="lab"><span class="n">2s</span><h2>Posture twitch</h2><em>twice a cycle</em></div>
+      <div class="scr">
+        <div class="zoom">
+          <div class="row" style="top:0"><span class="f">Frame 1 . calm</span>
+            <div class="bigbar"><div class="ind"><div class="hp"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><span class="t">40M</span></div></div></div>
+          <div class="row" style="top:120px"><span class="f">Frame 2 . the bones wiggle</span>
+            <div class="bigbar"><div class="ind"><div class="hp wig"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><span class="t">40M</span></div></div></div>
+          <div class="row" style="top:240px"><span class="f">Frame 3 . the reward pops</span>
+            <div class="bigbar"><div class="ind"><div class="hp wig2"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><span class="t">40M</span></div><span class="plus" style="top:-24px;left:78%">+1 POSTURE</span></div></div>
+          <div class="row" style="top:360px;height:110px;border-bottom:0"><span class="f">Live, at real size</span>
+            <div style="background:#0b0b0e;height:32px;width:200px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #24222e"><div class="ind" style="font-family:var(--f-gnome);color:#f2f2f2;transform:none"><div class="hp live"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><span class="t">40M</span></div></div></div>
+          <div class="note"><svg class="spr" viewBox="0 0 12 16" width="36" height="48" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM1 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM2 11h1v1h-1zM9 11h1v1h-1zM2 12h1v1h-1zM9 12h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM2 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1z"/><path fill="#2b1a3e" d="M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1z"/><path fill="#f4b48a" d="M2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM1 10h1v1h-1zM10 10h1v1h-1z"/><path fill="#0b0920" d="M3 4h1v1h-1zM8 4h1v1h-1z"/><path fill="#c9835e" d="M5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#2de2e6" d="M3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1z"/><path fill="#14899a" d="M3 9h1v1h-1zM8 9h1v1h-1z"/><path fill="#3a3470" d="M3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1z"/></svg><p><b>Sit up. Shoulders down.</b>That is the whole quest. No window, no sound, no button. If you blinked, you missed it, and that is fine.</p></div>
+        </div>
+      </div>
+      <p class="cap"><b><span class="num">2</span> seconds of wiggle in the bar.</b> Fires at minutes 10 and 30, halfway between the other reminders, so nothing ever stacks.</p>
+    </div>
+
+    <!-- C -->
+    <div class="vg">
+      <div class="lab"><span class="n">+1m</span><h2>Quest resumed</h2><em>after a call</em></div>
+      <div class="scr wall">
+        <div class="topbar">
+          <div class="ws"><b class="cur"></b><b></b></div>
+          <div class="right">
+            <div class="ind" style="background:rgba(255,210,63,.2)"><span class="bang" style="background:var(--coin);color:#1a1000">!</span><div class="hp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="t" style="color:var(--coin)">OWED</span></div>
+            <div class="sys"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13.5 1 6a10 10 0 0 1 14 0z" fill="#f2f2f2"/></svg><svg width="22" height="16" viewBox="0 0 22 16"><rect x="1" y="4" width="17" height="9" rx="2" stroke="#f2f2f2" stroke-width="1.5" fill="none"/><rect x="3" y="6" width="10" height="5" fill="#f2f2f2"/></svg></div>
+          </div>
+        </div>
+        <div class="win ed" style="opacity:.75">
+          <div class="hb"><div class="tt">call-notes.md . Text Editor</div></div>
+<div class="code" style="white-space:pre-wrap;padding-left:14px">## client sync, 3 Dec
+
+- invoices: retry on 429, done
+- they want CSV export "soon"
+- Marta asked if I was ok,
+  I was leaning into the
+  camera for 49 minutes
+</div>
+        </div>
+        <div class="res">
+          <div class="card pbox">
+            <div class="top"><svg class="spr" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M3 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#ffd23f" d="M3 1h1v1h-1zM3 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z"/></svg><span class="t">Quest resumed</span><span class="x">Lv 2 . owed</span></div>
+            <div class="body">
+              <h3>The chair kept your seat warm.</h3>
+              <p>Your call is over. The quest was paused, not cancelled. You get one, however long the call ran.</p>
+              <div class="debt"><span class="n">49</span><span>minutes held while your mic was live. Spine HP is still at zero.</span></div>
+              <div class="acts"><span class="btn">Accept quest</span><span class="btn ghost">Snooze <span class="num">5</span> min <span class="sub">2 left</span></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="callend"><svg class="spr" viewBox="0 0 7 8" width="21" height="24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM6 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1z"/><path fill="#c4c1e4" d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1z"/><path fill="#2de2e6" d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1z"/></svg><span>Call ended at 13:45.<br>1 minute of grace to write your notes.</span></div>
+      </div>
+      <p class="cap"><b>One debt, never a pile.</b> Held quietly while the mic was live, then a grace minute after you hang up. From here it climbs the normal ladder, starting at the nudge.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

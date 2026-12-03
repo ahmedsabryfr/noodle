@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.noodle-break" path="/org/gnome/shell/extensions/noodle-break/">
+    <key name="move-every-min" type="i"><default>50</default><range min="5" max="180"/><summary>Minutes of work before a move break</summary></key>
+    <key name="move-min" type="i"><default>5</default><range min="1" max="30"/><summary>Length of a move break in minutes</summary></key>
+    <key name="eye-enabled" type="b"><default>true</default><summary>Eye breaks</summary></key>
+    <key name="eye-every-min" type="i"><default>20</default><range min="5" max="90"/><summary>Minutes between eye breaks</summary></key>
+    <key name="eye-sec" type="i"><default>20</default><range min="5" max="120"/><summary>Length of an eye break in seconds</summary></key>
+    <key name="posture-enabled" type="b"><default>true</default><summary>Posture wiggle in the bar</summary></key>
+
+    <key name="heads-up-min" type="i"><default>2</default><range min="0" max="15"/><summary>Minutes of warning in the bar before a break</summary></key>
+    <key name="nag-after-min" type="i"><default>3</default><range min="1" max="60"/><summary>Minutes ignored before the nag</summary></key>
+    <key name="pressure-after-min" type="i"><default>8</default><range min="2" max="90"/><summary>Minutes ignored before the desktop loses colour</summary></key>
+    <key name="takeover-enabled" type="b"><default>true</default><summary>Take over the screens when ignored for too long</summary></key>
+    <key name="takeover-after-min" type="i"><default>15</default><range min="3" max="120"/><summary>Minutes ignored before the takeover</summary></key>
+    <key name="snooze-min" type="i"><default>5</default><range min="1" max="30"/><summary>Length of a snooze in minutes</summary></key>
+    <key name="max-snoozes" type="i"><default>2</default><range min="0" max="5"/><summary>Snoozes allowed per break</summary></key>
+
+    <key name="pause-on-mic" type="b"><default>true</default><summary>Hold breaks while the microphone is live</summary></key>
+    <key name="pause-on-camera" type="b"><default>true</default><summary>Hold breaks while the camera is on</summary></key>
+    <key name="pause-on-share" type="b"><default>true</default><summary>Hold breaks while the screen is shared or recorded</summary></key>
+    <key name="pause-on-video" type="b"><default>true</default><summary>Hold breaks during fullscreen video</summary></key>
+    <key name="pause-on-dnd" type="b"><default>true</default><summary>Hold breaks under Do Not Disturb</summary></key>
+
+    <key name="water-goal" type="i"><default>8</default><range min="1" max="20"/><summary>Glasses of water per day</summary></key>
+    <key name="sounds" type="b"><default>true</default><summary>Play a sound with the nag and the takeover</summary></key>
+    <key name="prefs-page" type="s"><default>'settings'</default><summary>Page the preferences window opens on</summary></key>
+    <key name="debug" type="b"><default>false</default><summary>Allow the test hooks on D-Bus</summary></key>
+  </schema>
+</schemalist>

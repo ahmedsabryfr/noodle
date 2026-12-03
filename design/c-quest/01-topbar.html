@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1440x900">
+<title>Spine Quest . top bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Ubuntu:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+html, body { width: 1440px; height: 900px; }
+.stage { position: absolute; inset: 0; overflow: hidden; }
+
+/* editor behind */
+.ed { left: 56px; top: 64px; width: 880px; height: 610px; }
+.ed .side { position: absolute; left: 0; top: 38px; bottom: 0; width: 190px; background: #1b1a23; font-family: var(--f-gnome); font-size: 13px; color: #8f8da3; padding: 14px 0; }
+.ed .side div { padding: 4px 18px; } .ed .side .on { background: #2a2936; color: #e6e4f2; }
+.ed .side .dir { color: #c9c7d6; }
+.ed .main { position: absolute; left: 190px; top: 38px; right: 0; bottom: 0; }
+.ed .tabs { height: 34px; background: #1b1a23; display: flex; font-family: var(--f-gnome); font-size: 13px; color: #8f8da3; }
+.ed .tabs div { padding: 9px 16px; } .ed .tabs .on { background: #16151d; color: #e6e4f2; }
+
+/* popover */
+.pop { position: absolute; top: 42px; right: 14px; width: 420px; }
+.pop .arrow { position: absolute; top: -10px; right: 168px; width: 20px; height: 10px; }
+.sheet { position: relative; --px: 4px; --bd: #4a3fb0; background: linear-gradient(#1d1752, #150f40); padding: 18px 20px 16px; }
+.who { display: flex; gap: 14px; align-items: center; }
+.who .av { background: #0e0b2c; padding: 6px 8px 4px; box-shadow: 0 0 0 3px #4a3fb0; }
+.who h2 { margin: 0; font-family: var(--f-pix); font-weight: 600; font-size: 24px; line-height: 1; }
+.who h2 small { font-size: 15px; color: var(--cyan); font-weight: 500; margin-left: 6px; }
+.xp { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+.xp .track { width: 150px; height: 10px; background: #0e0b2c; box-shadow: 0 0 0 2px #4a3fb0; position: relative; }
+.xp .track b { position: absolute; left: 0; top: 0; bottom: 0; width: 83%; background: repeating-linear-gradient(90deg, var(--magenta) 0 8px, #ff6fb1 8px 10px); }
+.xp span { font-size: 11px; color: var(--ink-2); }
+.coins { margin-left: auto; display: flex; align-items: center; gap: 6px; font-family: var(--f-num); font-size: 18px; color: var(--coin); align-self: flex-start; }
+
+.stats { margin-top: 12px; display: grid; gap: 10px; }
+.stat { display: grid; grid-template-columns: 104px 1fr auto; align-items: center; gap: 10px; }
+.stat .lb { font-family: var(--f-tag); font-size: 12px; color: var(--ink-2); }
+.stat .v { font-family: var(--f-num); font-size: 18px; text-align: right; }
+.stat .v small { font-size: 12px; color: var(--ink-3); }
+.note { font-size: 11px; color: var(--ink-3); margin: -4px 0 0 114px; }
+.glasses { display: flex; gap: 5px; }
+
+.quest { margin-top: 12px; --bd: var(--cyan); --px: 3px; background: #0f2b46; padding: 12px 14px 14px; position: relative; }
+.quest .k { font-family: var(--f-tag); font-size: 11px; color: var(--cyan); }
+.quest .row { display: flex; align-items: flex-end; justify-content: space-between; }
+.quest h3 { margin: 4px 0 0; font-family: var(--f-pix); font-weight: 600; font-size: 22px; }
+.quest .tm { font-family: var(--f-num); font-size: 40px; line-height: .9; color: var(--cyan); }
+.quest p { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: #cde8f2; }
+.quest p b { color: var(--coin); font-weight: 700; }
+.acts { display: flex; gap: 12px; margin-top: 16px; }
+.acts .btn { flex: 1; font-size: 16px; padding: 9px 10px 11px; }
+.mini { display: flex; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--ink-2); align-items: center; }
+.chip { padding: 4px 8px; background: #120e36; box-shadow: 0 0 0 2px #3b3388; color: var(--ink); }
+.mini .gear { margin-left: auto; }
+
+.log { margin-top: 10px; border-top: 2px dashed #3b3388; padding-top: 10px; }
+.log .h { display: flex; justify-content: space-between; font-family: var(--f-tag); font-size: 11px; color: var(--ink-3); margin-bottom: 6px; }
+.log .e { display: grid; grid-template-columns: 44px 20px 1fr auto; gap: 8px; align-items: center; font-size: 12px; height: 23px; }
+.log .e .tm { color: var(--ink-3); }
+.log .e .xp2 { font-family: var(--f-num); font-size: 14px; color: var(--hp-hi); }
+.log .e.bad { color: #ff8fab; } .log .e.bad .xp2 { color: var(--hp-lo); }
+.log .e .ic { display: grid; place-items: center; }
+.combo { margin-top: 10px; display: flex; align-items: center; gap: 10px; background: #2a0f3a; padding: 8px 12px; --bd: var(--magenta); --px: 2px; }
+.combo .x { font-family: var(--f-num); font-size: 22px; color: var(--magenta); }
+.combo span { font-size: 12px; color: #ffc2de; line-height: 1.35; }
+
+/* states strip */
+.strip { position: absolute; left: 0; right: 0; bottom: 0; height: 176px; background: rgba(5,4,15,.86); border-top: 4px solid #2a2360; padding: 16px 36px 0; }
+.strip .head { display: flex; align-items: baseline; gap: 16px; }
+.strip .head h4 { margin: 0; font-family: var(--f-pix); font-size: 20px; font-weight: 600; color: var(--coin); }
+.strip .head span { font-size: 12px; color: var(--ink-3); }
+.strip .head .ps { margin-left: auto; font-family: var(--f-tag); font-size: 12px; color: var(--magenta); }
+.states { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; margin-top: 12px; }
+.st .bb { height: 40px; background: #0b0b0e; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #2a2360; }
+.st .bb .ind { font-family: var(--f-gnome); color: #f2f2f2; margin: 0; }
+.st h5 { margin: 10px 0 3px; font-family: var(--f-tag); font-size: 12px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
+.st h5 em { font-style: normal; color: var(--ink-3); font-weight: 400; }
+.st p { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-2); }
+.pause { display: flex; gap: 3px; } .pause b { width: 4px; height: 13px; background: #c9c7d6; }
+.rch { font-family: var(--f-num); color: var(--cyan); font-size: 13px; animation: blink 1.2s steps(1) infinite; }
+@keyframes fill { 0% { background: #34304f; } 100% { background: var(--cyan); } }
+.hp.charge i:nth-child(7) { animation: blink .8s steps(1) infinite; background: var(--cyan); }
+.yel .t { color: var(--hp-mid); }
+.redt .t { color: #ff6b8e; }
+.due-bg { animation: blinkbg 1s steps(1) infinite; background: rgba(255,46,99,.28); }
+</style>
+</head>
+<body>
+<div class="stage wall scan">
+
+  <div class="topbar">
+    <div class="ws"><b class="cur"></b><b></b><b></b></div>
+    <div class="clock">Thu 3 Dec&nbsp;&nbsp;14:22</div>
+    <div class="right">
+      <div class="ind open">
+        <div class="hp"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="t">19m</span>
+      </div>
+      <div class="sys">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13.5 1 6a10 10 0 0 1 14 0z" fill="#f2f2f2"/></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#f2f2f2"/><path d="M11 5.5a4 4 0 0 1 0 5M12.8 3.5a7 7 0 0 1 0 9" stroke="#f2f2f2" stroke-width="1.5" fill="none"/></svg>
+        <svg width="22" height="16" viewBox="0 0 22 16"><rect x="1" y="4" width="17" height="9" rx="2" stroke="#f2f2f2" stroke-width="1.5" fill="none"/><rect x="3" y="6" width="10" height="5" fill="#f2f2f2"/><rect x="19" y="7" width="2" height="3" fill="#f2f2f2"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- work behind -->
+  <div class="win ed">
+    <div class="hb"><div class="dots"><b></b></div><div class="tt">invoice_sync.py . api . Code</div><div class="dots"><b></b><b></b><b></b></div></div>
+    <div class="side">
+      <div class="dir">api</div><div>&nbsp;&nbsp;handlers</div><div class="on">&nbsp;&nbsp;invoice_sync.py</div><div>&nbsp;&nbsp;retry.py</div><div>&nbsp;&nbsp;models.py</div><div class="dir">tests</div><div>&nbsp;&nbsp;test_sync.py</div><div>&nbsp;&nbsp;conftest.py</div><div class="dir">TODO.md</div>
+    </div>
+    <div class="main">
+      <div class="tabs"><div class="on">invoice_sync.py</div><div>retry.py</div><div>TODO.md</div></div>
+<div class="code"><span class="ln">41</span><span class="k">async def</span> <span class="f">sync_invoices</span>(client, since):
+<span class="ln">42</span>    <span class="c"># one more commit and then I stand up</span>
+<span class="ln">43</span>    batch = <span class="k">await</span> client.<span class="f">fetch</span>(since=since, limit=<span class="n">500</span>)
+<span class="ln">44</span>    <span class="k">for</span> inv <span class="k">in</span> batch:
+<span class="ln">45</span>        <span class="k">if</span> inv.status == <span class="s">"void"</span>:
+<span class="ln">46</span>            <span class="k">continue</span>
+<span class="ln">47</span>        <span class="k">await</span> <span class="f">upsert</span>(inv)
+<span class="ln">48</span>    <span class="k">return</span> <span class="f">len</span>(batch)
+<span class="ln">49</span>
+<span class="ln">50</span>
+<span class="ln">51</span><span class="k">def</span> <span class="f">backoff</span>(attempt: <span class="f">int</span>) -&gt; <span class="f">float</span>:
+<span class="ln">52</span>    <span class="c"># TODO: same for my spine</span>
+<span class="ln">53</span>    <span class="k">return</span> <span class="f">min</span>(<span class="n">2</span> ** attempt, <span class="n">60</span>)
+<span class="cur"><span class="ln">54</span>                                          </span>
+<span class="ln">55</span><span class="k">class</span> <span class="f">SyncError</span>(Exception):
+<span class="ln">56</span>    <span class="k">pass</span>
+<span class="ln">57</span>
+<span class="ln">58</span><span class="c"># standing desk: raised once, 14 March</span>
+</div>
+    </div>
+  </div>
+
+  <!-- character sheet popover -->
+  <div class="pop">
+    <svg class="arrow" viewBox="0 0 20 10" shape-rendering="crispEdges"><path d="M8 0h4v2h2v2h2v2h2v2h2v2H0V8h2V6h2V4h2V2h2z" fill="#4a3fb0"/><path d="M9 2h2v2h2v2h2v2h2v2H3V8h2V6h2V4h2z" fill="#1d1752"/></svg>
+    <div class="sheet pbox">
+      <div class="who">
+        <div class="av"><svg class="spr" viewBox="0 0 12 16" width="36" height="48" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM1 1h1v1h-1zM10 1h1v1h-1zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM0 9h1v1h-1zM11 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM2 11h1v1h-1zM9 11h1v1h-1zM2 12h1v1h-1zM9 12h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM2 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM9 14h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1z"/><path fill="#2b1a3e" d="M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1z"/><path fill="#f4b48a" d="M2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM9 6h1v1h-1zM1 10h1v1h-1zM10 10h1v1h-1z"/><path fill="#0b0920" d="M3 4h1v1h-1zM8 4h1v1h-1z"/><path fill="#c9835e" d="M5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#2de2e6" d="M3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM8 11h1v1h-1z"/><path fill="#14899a" d="M3 9h1v1h-1zM8 9h1v1h-1z"/><path fill="#3a3470" d="M3 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM3 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1z"/></svg></div>
+        <div>
+          <h2>Lv 12<small>Desk Hermit</small></h2>
+          <div class="xp"><div class="track"><b></b></div><span style="white-space:nowrap">1,240/1,500 XP</span></div>
+        </div>
+        <div class="coins"><svg class="spr" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM1 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM7 5h1v1h-1zM1 6h1v1h-1zM6 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1z"/><path fill="#ffd23f" d="M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1z"/><path fill="#fff3b0" d="M2 2h1v1h-1zM2 3h1v1h-1z"/><path fill="#e39a00" d="M4 2h1v1h-1zM6 2h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1z"/></svg>318</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="lb">Spine HP</span>
+          <div class="bar" style="--sw:16px;--sh:16px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="v">38<small>/100</small></span></div>
+        <div class="note">Drains as you sit. Quests refill it.</div>
+        <div class="stat"><span class="lb">Eyes</span>
+          <div style="display:flex;gap:10px;align-items:center"><svg class="spr" viewBox="0 0 11 7" width="22" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM2 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM0 2h1v1h-1zM10 2h1v1h-1zM0 3h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM0 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1z"/><path fill="#fff6ee" d="M3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 5h1v1h-1z"/><path fill="#2de2e6" d="M4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1z"/></svg><span style="font-size:12px;color:var(--ink-2)">Bonus round 2 of 2 in 9:00</span></div>
+          <span class="v">1<small>/2</small></span></div>
+        <div class="stat"><span class="lb">Hydration</span>
+          <div class="glasses"><svg class="spr" viewBox="0 0 7 9" width="14" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1z"/><path fill="#a8dcff" d="M1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 4h1v1h-1z"/><path fill="#3aa8ff" d="M1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg><svg class="spr" viewBox="0 0 7 9" width="14" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1z"/><path fill="#a8dcff" d="M1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 4h1v1h-1z"/><path fill="#3aa8ff" d="M1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg><svg class="spr" viewBox="0 0 7 9" width="14" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1z"/><path fill="#a8dcff" d="M1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 4h1v1h-1z"/><path fill="#3aa8ff" d="M1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg><svg class="spr" viewBox="0 0 7 9" width="14" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1z"/><path fill="#1c1846" d="M1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg><svg class="spr" viewBox="0 0 7 9" width="14" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1z"/><path fill="#1c1846" d="M1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg><svg class="spr" viewBox="0 0 7 9" width="14" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1z"/><path fill="#1c1846" d="M1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg><svg class="spr" viewBox="0 0 7 9" width="14" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1z"/><path fill="#1c1846" d="M1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg><svg class="spr" viewBox="0 0 7 9" width="14" height="18" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M0 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM0 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM5 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1z"/><path fill="#1c1846" d="M1 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1z"/></svg></div>
+          <span class="v">3<small>/8</small></span></div>
+      </div>
+
+      <div class="quest pbox">
+        <div class="k">Next quest</div>
+        <div class="row">
+          <h3>Leave the chair</h3>
+          <div class="tm">19:00</div>
+        </div>
+        <p>5 minutes away from the desk. Reward <b>+50 XP</b>. Clear it and today hits 4 of 5, which is the 80% your combo needs.</p>
+      </div>
+
+      <div class="acts">
+        <span class="btn">Start quest now</span>
+        <span class="btn ghost">Snooze <span class="num">5</span> min <span class="sub">2 left</span></span>
+      </div>
+      <div class="mini">
+        <span>Hold for a meeting</span><span class="chip">30 min</span><span class="chip">60 min</span>
+        <span class="gear chip">Settings</span>
+      </div>
+
+      <div class="log">
+        <div class="h"><span>Quest log . today</span><span>+135 XP</span></div>
+        <div class="e"><span class="tm">10:06</span><span class="ic"><svg class="spr" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M3 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#ffd23f" d="M3 1h1v1h-1zM3 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z"/></svg></span><span>Left the chair. Clean run.</span><span class="xp2">+50</span></div>
+        <div class="e"><span class="tm">11:06</span><span class="ic"><svg class="spr" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M3 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#ffd23f" d="M3 1h1v1h-1zM3 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z"/></svg></span><span>Left the chair, after 1 snooze</span><span class="xp2">+35</span></div>
+        <div class="e bad"><span class="tm">12:01</span><span class="ic"><svg class="spr" viewBox="0 0 8 7" width="16" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1z"/><path fill="#fff6ee" d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1z"/></svg></span><span>Fled the boss. The chair won.</span><span class="xp2">+0</span></div>
+        <div class="e"><span class="tm">13:46</span><span class="ic"><svg class="spr" viewBox="0 0 7 7" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M3 0h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM0 2h1v1h-1zM1 2h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1z"/><path fill="#ffd23f" d="M3 1h1v1h-1zM3 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z"/></svg></span><span>Quest resumed after the call</span><span class="xp2">+50</span></div>
+      </div>
+
+      <div class="combo pbox">
+        <span class="x">x6</span>
+        <span>Day combo. Today is at 3 of 4 quests (75%). One more clear keeps it alive.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- indicator states -->
+  <div class="strip">
+    <div class="head"><h4>The bar, in every state</h4><span>Ten vertebrae, one per 5 minutes of the 50. Each one goes dark while you sit.</span><span class="ps blink">Press start to stand</span></div>
+    <div class="states">
+      <div class="st">
+        <div class="bb"><div class="ind"><div class="hp"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><span class="t">50m</span></div></div>
+        <h5 style="color:var(--hp-hi)">Fresh <em>full HP</em></h5>
+        <p>New cycle. Ten green bones. Enjoy it.</p>
+      </div>
+      <div class="st">
+        <div class="bb"><div class="ind yel" style="--seg:var(--hp-mid)"><div class="hp"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="t">2m</span></div></div>
+        <h5 style="color:var(--hp-mid)">Heads-up <em>low HP</em></h5>
+        <p>Last bone turns yellow. Finish the thought you are on.</p>
+      </div>
+      <div class="st">
+        <div class="bb"><div class="ind redt due-bg" style="--seg:var(--hp-lo)"><span class="bang">!</span><div class="hp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="t">NOW</span></div></div>
+        <h5 style="color:var(--hp-lo)">Due <em>0 HP</em></h5>
+        <p>Blinking red. A quest card drops after your next typing gap.</p>
+      </div>
+      <div class="st">
+        <div class="bb"><div class="ind redt" style="background:rgba(255,46,99,.4)"><span class="bang blink">!</span><span style="display:grid;place-items:center"><svg class="spr" viewBox="0 0 9 11" width="18" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM4 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1z"/><path fill="#4a3d9e" d="M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z"/><path fill="#ff2e63" d="M2 2h1v1h-1zM6 2h1v1h-1z"/></svg></span><span class="t">+7m</span></div></div>
+        <h5 style="color:#ff6b8e">Overdue <em>boss inbound</em></h5>
+        <p>The chair shows up in your bar. Minutes count up now, not down.</p>
+      </div>
+      <div class="st">
+        <div class="bb"><div class="ind"><div class="pause"><b></b><b></b></div><div class="hp" style="--seg:#8d89ad"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="t" style="color:#c9c7d6">PAUSED</span></div></div>
+        <h5 style="color:var(--ink-2)">Held <em>on a call</em></h5>
+        <p>Mic is live. The quest waits, greyed out, and collects later.</p>
+      </div>
+      <div class="st">
+        <div class="bb"><div class="ind" style="--seg:var(--cyan)"><span class="rch">&#9650;</span><div class="hp charge"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><span class="t" style="color:var(--cyan)">3:12</span></div></div>
+        <h5 style="color:var(--cyan)">On a break <em>recharging</em></h5>
+        <p>Bones refill in cyan while you are away. Seconds now, because you earned them.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1600x900">
+<title>Escalation ladder</title>
+<link rel="stylesheet" href="plan.css">
+<style>
+  .ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 30px; align-items: end; }
+  .step { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 20px; display: flex; flex-direction: column; }
+  .step .when { font-family: "DM Mono", monospace; font-size: 13px; color: var(--c); }
+  .step h2 { font-size: 24px; margin-top: 4px; }
+  .step .where { font-size: 12.5px; margin-top: 2px; color: var(--muted); font-family: "DM Mono", monospace; }
+  .step ul { padding-left: 16px; margin-top: 12px; display: grid; gap: 6px; font-size: 14px; }
+  .step .loud { height: 8px; border-radius: 99px; background: var(--panel-2); margin-top: 16px; overflow: hidden; }
+  .step .loud i { display: block; height: 100%; background: var(--c); border-radius: 99px; }
+  .s1 { --c: var(--good); min-height: 300px; }
+  .s2 { --c: var(--eye); min-height: 350px; }
+  .s3 { --c: var(--move); min-height: 400px; }
+  .s4 { --c: #ff8a4c; min-height: 450px; }
+  .s5 { --c: var(--hot); min-height: 500px; border-color: var(--hot); }
+  .step::before { content: ""; position: absolute; left: 18px; right: 18px; top: -1px; height: 3px; background: var(--c); border-radius: 0 0 4px 4px; }
+  .mini { margin-top: auto; padding-top: 16px; }
+  .screen { height: 74px; border-radius: 8px; border: 1px solid var(--line); background: #0c0b0a; position: relative; overflow: hidden; }
+  .screen .bar { position: absolute; inset: 0 0 auto 0; height: 9px; background: #262420; }
+  .screen .ind { position: absolute; top: 2px; right: 22px; width: 16px; height: 5px; border-radius: 3px; background: var(--c); }
+  .screen .pop { position: absolute; background: var(--c); border-radius: 4px; }
+  .outs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+  .outs .card h3 { display: flex; align-items: center; }
+</style>
+</head>
+<body>
+  <div class="kicker">Flow 1 · the move break</div>
+  <h1>How it escalates</h1>
+  <p class="lede">Each level only happens if you ignored the one before. Starting the break at any level ends the ladder. The times are defaults.</p>
+
+  <div class="ladder">
+    <div class="step s1">
+      <span class="when">2 min before</span>
+      <h2>Heads-up</h2>
+      <span class="where">top bar only</span>
+      <ul>
+        <li>The indicator changes colour and starts a slow pulse.</li>
+        <li>Nothing appears over your work.</li>
+        <li>Meaning. Finish the thought you are on.</li>
+      </ul>
+      <div class="mini"><div class="screen"><div class="bar"></div><div class="ind"></div></div><div class="loud"><i style="width:12%"></i></div></div>
+    </div>
+    <div class="step s2">
+      <span class="when">0:00 · break is due</span>
+      <h2>Nudge</h2>
+      <span class="where">card under the indicator</span>
+      <ul>
+        <li>A small card drops from the top bar, after a 3 second typing gap.</li>
+        <li>Buttons are <b>Start break</b> and <b>5 more minutes</b>.</li>
+        <li>It closes itself after 20 seconds and counts as ignored.</li>
+      </ul>
+      <div class="mini"><div class="screen"><div class="bar"></div><div class="ind"></div><div class="pop" style="top:13px; right:10px; width:44px; height:20px"></div></div><div class="loud"><i style="width:30%"></i></div></div>
+    </div>
+    <div class="step s3">
+      <span class="when">+3 min ignored</span>
+      <h2>Nag</h2>
+      <span class="where">bigger card, both monitors</span>
+      <ul>
+        <li>The card comes back larger, with sillier copy and a sound.</li>
+        <li>It shows up on <b>both monitors</b> so looking away doesn't help.</li>
+        <li>The last snooze, if you still have one, is offered here.</li>
+      </ul>
+      <div class="mini"><div class="screen"><div class="bar"></div><div class="ind"></div><div class="pop" style="top:14px; right:8px; width:70px; height:34px"></div></div><div class="loud"><i style="width:52%"></i></div></div>
+    </div>
+    <div class="step s4">
+      <span class="when">+6 min ignored</span>
+      <h2>Pressure</h2>
+      <span class="where">the whole desktop reacts</span>
+      <ul>
+        <li>The screen slowly loses colour and the edges start to glow.</li>
+        <li>You can still work, it just gets uncomfortable.</li>
+        <li>No snooze button any more. Only <b>Start break</b> or <b>Skip</b>.</li>
+        <li>A counter shows the takeover is 4 minutes away.</li>
+      </ul>
+      <div class="mini"><div class="screen" style="box-shadow: inset 0 0 0 3px var(--c), inset 0 0 22px var(--c)"><div class="bar"></div><div class="ind"></div><div class="pop" style="top:20px; left:50%; margin-left:-40px; width:80px; height:30px"></div></div><div class="loud"><i style="width:76%"></i></div></div>
+    </div>
+    <div class="step s5">
+      <span class="when">+10 min ignored</span>
+      <h2>Takeover</h2>
+      <span class="where">fullscreen, both monitors</span>
+      <ul>
+        <li>Both screens are covered and the 5 minute break starts by itself.</li>
+        <li>It shows what to do, a countdown, and a water button.</li>
+        <li><b>Hold Esc for 3 seconds</b> to escape. That is logged as a skip and breaks the streak.</li>
+        <li>Typing during the break gets you teased, not locked out.</li>
+      </ul>
+      <div class="mini"><div class="screen" style="background: var(--c)"><div class="pop" style="background:#1a0b08; top:22px; left:50%; margin-left:-30px; width:60px; height:30px; border-radius:50%"></div></div><div class="loud"><i style="width:100%"></i></div></div>
+    </div>
+  </div>
+
+  <div class="outs">
+    <div class="card"><h3><i class="dot" style="background:var(--good)"></i>Taken</h3><p style="margin-top:6px; font-size:14px">You started the break and stayed away for most of it. Full credit. The next cycle starts when the break ends.</p></div>
+    <div class="card"><h3><i class="dot" style="background:var(--move)"></i>Snoozed</h3><p style="margin-top:6px; font-size:14px">Up to 2 per break, 5 minutes each. A snooze restarts the ladder at Nudge. A break taken after snoozing still counts, with a mark on the timeline.</p></div>
+    <div class="card"><h3><i class="dot" style="background:var(--hot)"></i>Skipped</h3><p style="margin-top:6px; font-size:14px">Always allowed, never free. It shows in red on today's timeline and counts against the 80% a day needs to keep the streak.</p></div>
+  </div>
+</body>
+</html>

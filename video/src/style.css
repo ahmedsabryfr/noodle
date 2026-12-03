@@ -1,0 +1,99 @@
+@font-face { font-family: "Fredoka"; src: url("/core/fonts/Fredoka.ttf") format("truetype"); font-weight: 300 700; }
+@font-face { font-family: "Nunito"; src: url("/core/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; }
+@font-face { font-family: "JBMono"; src: url("/video/fonts/JetBrainsMono-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "JBMono"; src: url("/video/fonts/JetBrainsMono-Medium.ttf") format("truetype"); font-weight: 500; }
+
+:root {
+  --pasta: #ffc95c; --pasta-deep: #ef9a3c; --pasta-hi: #fff4cf;
+  --ink: #fff2e0; --muted: #d4b3bf; --dim: #9c7a89;
+  --mint: #7ef0c4; --tomato: #ff6f61; --sky: #8fd6ff;
+  --display: "Fredoka", sans-serif; --text: "Nunito", sans-serif; --mono: "JBMono", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+.shot { position: absolute; inset: 0; overflow: hidden; display: none; }
+.shot.on { display: block; }
+.abs { position: absolute; }
+.fill { position: absolute; inset: 0; }
+.persp { position: absolute; inset: 0; perspective: 1800px; perspective-origin: 960px 540px; }
+.cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform-style: preserve-3d; }
+
+/* ---------- black glass ---------- */
+.glass { position: absolute; inset: -60px; background: radial-gradient(1300px 900px at 32% 22%, #1a1a1c 0%, #0b0b0c 48%, #030303 100%); }
+.glass svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.streak { position: absolute; left: -1200px; top: 300px; width: 4200px; height: 380px; transform-origin: 50% 50%;
+  background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,.05) 35%, rgba(255,255,255,.13) 50%, rgba(255,255,255,.05) 65%, transparent 100%);
+  filter: blur(26px); mix-blend-mode: screen; }
+
+/* ---------- overlays ---------- */
+.vig { position: absolute; inset: 0; pointer-events: none; z-index: 90;
+  background: radial-gradient(ellipse 75% 75% at 50% 50%, transparent 52%, rgba(0,0,0,.42) 80%, rgba(0,0,0,.82) 100%); }
+.fade { position: absolute; inset: 0; background: #000; z-index: 95; opacity: 0; }
+.dof { position: absolute; inset: 0; z-index: 80; pointer-events: none; }
+.bokeh { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
+
+/* ---------- top bar (built at macro scale K = 3.75) ---------- */
+.screen { position: absolute; left: 0; top: 0; width: 7200px; height: 2600px; background: #0b0809; overflow: hidden; border-radius: 40px 40px 0 0; }
+.screen .wallp { position: absolute; inset: 0; background:
+  radial-gradient(2400px 1400px at 80% 40%, rgba(255,150,90,.09), transparent 60%),
+  radial-gradient(1800px 1300px at 15% 90%, rgba(199,146,234,.08), transparent 60%),
+  linear-gradient(170deg, #1b0f18 0%, #100a0e 60%, #070506 100%); }
+.bar { position: absolute; left: 0; top: 0; width: 7200px; height: 120px;
+  background: linear-gradient(180deg, #121012 0%, #070607 55%, #030303 100%);
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.07), 0 10px 40px rgba(0,0,0,.8);
+  font-family: var(--text); font-weight: 800; color: #f2ecee; font-size: 54px; }
+.bar .sheen { position: absolute; top: 0; height: 120px; width: 1400px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.10) 50%, transparent); filter: blur(10px); }
+.bar .ws { position: absolute; left: 60px; top: 0; height: 120px; display: flex; align-items: center; gap: 19px; }
+.bar .ws i { display: block; width: 26px; height: 26px; border-radius: 99px; background: #6d6469; }
+.bar .ws i.on { width: 112px; background: #e9e2e5; }
+.bar .clock { position: absolute; left: 3600px; top: 0; height: 120px; line-height: 120px; transform: translateX(-50%); white-space: pre; letter-spacing: .5px; }
+.bar .ind { position: absolute; left: 6340px; top: 11px; height: 98px; padding: 0 40px 0 22px; border-radius: 99px; display: flex; align-items: center; gap: 16px;
+  font-family: var(--display); font-weight: 600; font-size: 56px; color: #f6eef0; background: rgba(255,255,255,.06); box-shadow: inset 0 2px 0 rgba(255,255,255,.08); }
+.bar .ind .roll { position: relative; height: 70px; width: 104px; overflow: hidden; }
+.bar .ind .roll span { position: absolute; left: 0; top: 0; line-height: 70px; }
+.bar .sys { position: absolute; left: 6720px; top: 0; height: 120px; display: flex; align-items: center; gap: 34px; }
+.bar .sys svg { width: 60px; height: 60px; display: block; }
+
+/* ---------- hero stage ---------- */
+.floor { position: absolute; left: -600px; right: -600px; top: 760px; height: 900px;
+  background: linear-gradient(180deg, rgba(255,255,255,.035) 0%, rgba(255,255,255,.01) 12%, transparent 40%); }
+.horizon { position: absolute; left: -600px; right: -600px; top: 758px; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.12) 40%, rgba(255,255,255,.12) 60%, transparent); filter: blur(1px); }
+.hero { position: absolute; transform-origin: 50% 100%; }
+.hero svg { display: block; overflow: visible; }
+.reflect { position: absolute; transform-origin: 50% 0%; opacity: .22; filter: blur(3px);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 45%); mask-image: linear-gradient(180deg, rgba(0,0,0,.9), transparent 45%); }
+
+.mono { font-family: var(--mono); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.quip { position: absolute; font-family: var(--text); font-weight: 700; color: var(--ink); font-size: 44px; line-height: 1.22; letter-spacing: -.2px; }
+.quip .w { display: inline-block; white-space: pre; }
+
+/* ---------- cards ---------- */
+.card { position: absolute; border-radius: 40px;
+  background: linear-gradient(180deg, #1f161c 0%, #140e12 55%, #0e0a0d 100%);
+  box-shadow: inset 0 2px 0 rgba(255,236,214,.10), inset 0 0 0 1.5px rgba(255,214,170,.10), 0 60px 120px rgba(0,0,0,.75), 0 12px 30px rgba(0,0,0,.5); overflow: visible; }
+.card .gloss { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.card .gloss i { position: absolute; top: -40%; height: 180%; width: 260px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.07) 50%, transparent); transform: rotate(18deg); filter: blur(8px); }
+.kick { font-family: var(--mono); font-weight: 500; font-size: 18px; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
+.title { font-family: var(--display); font-weight: 600; color: var(--ink); white-space: nowrap; }
+.body { font-family: var(--text); font-weight: 600; color: var(--muted); }
+.caret { display: inline-block; width: 5px; background: var(--pasta); border-radius: 3px; vertical-align: -6%; margin-left: 4px; box-shadow: 0 0 14px rgba(255,201,92,.7); }
+.btn { position: absolute; height: 76px; border-radius: 99px; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 600; font-size: 30px; white-space: nowrap; }
+.btn.go { background: linear-gradient(180deg, #ffd77e, #ffc95c 60%, #f7b74c); color: #3b1609; box-shadow: 0 7px 0 #c97a25, 0 18px 40px rgba(0,0,0,.5), 0 0 40px rgba(255,190,80,.18); }
+.btn.ghost { background: rgba(255,242,224,.06); color: var(--ink); box-shadow: inset 0 0 0 3px rgba(255,242,224,.16); }
+.sel { position: absolute; border-radius: 99px; box-shadow: 0 0 0 4px var(--pasta), 0 0 30px rgba(255,201,92,.55), inset 0 0 20px rgba(255,201,92,.25); pointer-events: none; }
+
+/* ---------- tiles ---------- */
+.tile { position: absolute; width: 340px; height: 340px; border-radius: 64px;
+  background: linear-gradient(160deg, #1d1b1d 0%, #0f0e0f 55%, #0a0a0a 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.08), inset 0 0 0 1.5px rgba(255,255,255,.05), 0 40px 80px rgba(0,0,0,.7); }
+.tile .lab { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-family: var(--mono); font-weight: 500; font-size: 17px; letter-spacing: .16em; color: #bdb5b8; white-space: nowrap; }
+.tile .ring { position: absolute; inset: -8px; border-radius: 72px; box-shadow: 0 0 0 5px var(--pasta), 0 0 50px rgba(255,201,92,.5), inset 0 0 30px rgba(255,201,92,.25); opacity: 0; }
+
+/* ---------- mono cards ---------- */
+.mcard { position: absolute; inset: 0; display: none; }
+.mline { position: absolute; font-family: var(--mono); font-weight: 500; font-size: 22px; letter-spacing: .12em; color: #ecebe8; white-space: nowrap; line-height: 1; }
+.mline.sub { color: #8f8a8c; }
+.glyph { position: absolute; }
+.glyph img, .glyph svg { display: block; }

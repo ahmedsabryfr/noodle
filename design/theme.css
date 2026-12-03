@@ -1,0 +1,61 @@
+/* The project theme. Every Tailwind frame on this board reads this file (Draftboard puts it in the frame, before Tailwind), so a token
+   here is a class everywhere: --color-ink gives text-ink, bg-ink, border-ink; --radius-card gives rounded-card. Change a value and
+   every frame reloads. Colours switch with the board's Light / Dark: write bg-surface text-ink once, use dark: only for exceptions.
+   A theme.css in a subfolder adds to this one for the frames under it. Tailwind CSS v4 syntax: https://tailwindcss.com/docs/theme */
+
+:root {
+  --c-canvas: #f6f5f1;
+  --c-surface: #ffffff;
+  --c-sunken: #eeece6;
+  --c-ink: #1c1b18;
+  --c-muted: #6b675e;
+  --c-line: #e2dfd7;
+  --c-accent: #2f5bd3;
+  --c-accent-soft: #e6ecfb;
+  --c-on-accent: #ffffff;
+  --c-good: #23824f;
+  --c-warn: #a86a0c;
+  --c-bad: #c0392b;
+}
+:root[data-theme="dark"] {
+  --c-canvas: #141412;
+  --c-surface: #1d1c1a;
+  --c-sunken: #262522;
+  --c-ink: #eeece6;
+  --c-muted: #a29d92;
+  --c-line: #34322e;
+  --c-accent: #7f9cf5;
+  --c-accent-soft: #232c45;
+  --c-on-accent: #10131c;
+  --c-good: #5cc28a;
+  --c-warn: #e0a84a;
+  --c-bad: #ef7b6c;
+}
+
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-sunken: var(--c-sunken);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-accent: var(--c-accent);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-on-accent: var(--c-on-accent);
+  --color-good: var(--c-good);
+  --color-warn: var(--c-warn);
+  --color-bad: var(--c-bad);
+}
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, monospace;
+  --radius-card: 14px;
+  --radius-control: 10px;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+}

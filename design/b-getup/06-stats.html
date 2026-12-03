@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1200x820">
+<title>B · GET UP. · Stats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Ubuntu+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  html, body { width: 1200px; height: 820px; }
+  body { background: var(--ink); }
+
+  /* libadwaita-ish header bar */
+  .hb { position: absolute; left: 0; right: 0; top: 0; height: 46px; background: #1c1c1a; border-bottom: 1px solid #000; display: flex; align-items: center; justify-content: center; font: 600 14px/1 var(--ui); color: #eee; }
+  .hb .seg { position: absolute; left: 12px; display: flex; background: #2b2b28; border-radius: 6px; padding: 3px; font: 500 13px/1 var(--ui); }
+  .hb .seg span { padding: 6px 12px; border-radius: 4px; color: #bbb; }
+  .hb .seg .on { background: #45453f; color: #fff; }
+  .hb .x { position: absolute; right: 12px; width: 24px; height: 24px; border-radius: 12px; background: #333330; display: flex; align-items: center; justify-content: center; }
+  .hb .x svg { width: 10px; height: 10px; }
+
+  .page { position: absolute; left: 0; top: 46px; right: 0; bottom: 0; }
+  .sheet { position: absolute; left: 36px; top: 26px; width: 752px; }
+
+  .meta { display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); padding-bottom: 12px; border-bottom: 2px solid var(--paper); }
+  .meta b { color: var(--paper); font-weight: 600; }
+
+  /* headline charge */
+  .charge { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: end; padding-top: 16px; }
+  .charge .num { font: 900 228px/.74 var(--display); font-stretch: 62%; letter-spacing: -.04em; color: var(--acid); white-space: nowrap; margin-left: -6px; }
+  .charge .num small { font-size: 96px; letter-spacing: -.02em; margin-left: 4px; }
+  .charge .lab .tag { color: var(--paper); }
+  .charge .lab h2 { margin: 8px 0 0; font: 900 40px/.88 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -.005em; word-spacing: .08em; }
+  .charge .lab p { margin: 10px 0 0; font: 400 12px/1.5 var(--mono); color: #c9c9c1; }
+
+  /* timeline */
+  .sec-h { display: flex; justify-content: space-between; align-items: baseline; margin-top: 38px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .sec-h h3 { margin: 0; font: 900 24px/1 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: .01em; word-spacing: .08em; }
+  .sec-h .tag { letter-spacing: .06em; }
+  .tl { position: relative; height: 112px; margin-top: 10px; }
+  .tl .ax { position: absolute; left: 0; right: 0; top: 92px; height: 20px; border-top: 1px solid var(--line); }
+  .tl .ax span { position: absolute; top: 6px; transform: translateX(-50%); font: 500 10px/1 var(--mono); color: var(--dim); }
+  .tl .ax span::before { content: ""; position: absolute; left: 50%; top: -7px; height: 5px; border-left: 1px solid var(--line); }
+  .pos { position: absolute; left: calc(var(--a) * 100% / 570); width: calc((var(--b) - var(--a)) * 100% / 570); }
+  .sit { top: 40px; height: 36px; background: #3a3a35; }
+  .sit.long { background: var(--paper); }
+  .sit.now { background: repeating-linear-gradient(90deg, #3a3a35 0 3px, transparent 3px 6px); }
+  .brk { top: 32px; height: 52px; background: var(--acid); }
+  .skip { top: 32px; height: 52px; width: 18px; margin-left: -9px; border: 2px solid var(--paper); background: var(--ink); }
+  .skip::before, .skip::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 56px; background: var(--paper); transform: translate(-50%, -50%) rotate(19deg); }
+  .skip::after { transform: translate(-50%, -50%) rotate(-19deg); }
+  .snz { position: absolute; top: 18px; left: calc(var(--a) * 100% / 570); transform: translateX(-50%); font: 700 10px/1 var(--mono); color: var(--acid); }
+  .snz::after { content: ""; position: absolute; left: 50%; top: 13px; height: 9px; border-left: 2px solid var(--acid); }
+  .nowln { position: absolute; top: 0; bottom: 20px; left: calc(352 * 100% / 570); border-left: 2px solid var(--acid); }
+  .nowln span { position: absolute; left: 6px; top: 0; font: 600 10px/1 var(--mono); color: var(--acid); white-space: nowrap; }
+  .next { position: absolute; top: 40px; height: 36px; left: calc(371 * 100% / 570); width: 6px; border: 1px dashed var(--mute); }
+  .brace { position: absolute; top: 0; height: 26px; left: calc(141 * 100% / 570); width: calc(120 * 100% / 570); border: 1px solid var(--paper); border-bottom: 0; }
+  .brace span { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); background: var(--ink); padding: 0 6px; font: 600 10px/1 var(--mono); color: var(--paper); white-space: nowrap; letter-spacing: .06em; }
+  .legend { display: flex; gap: 22px; margin-top: 4px; font: 500 10.5px/1 var(--mono); color: var(--mute); }
+  .legend i { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 7px; }
+
+  /* week + streak */
+  .bottom { display: grid; grid-template-columns: 1fr 240px; gap: 28px; margin-top: 40px; }
+  .week { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 196px; align-items: end; padding-top: 10px; }
+  .week .d { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+  .week .b { background: var(--paper); position: relative; }
+  .week .b.today { background: var(--acid); }
+  .week .b span { position: absolute; top: 6px; left: 0; right: 0; text-align: center; font: 900 20px/1 var(--display); font-stretch: 62%; color: #000; }
+  .week .d em { display: block; margin-top: 8px; font: 600 10.5px/1 var(--mono); font-style: normal; letter-spacing: .08em; color: var(--mute); text-align: center; }
+  .week .d.off .b { border: 1px dashed var(--line); background: transparent; height: 100%; }
+  .week .d.off .b span { color: var(--dim); font: 500 9.5px/1.3 var(--mono); top: 50%; transform: translateY(-50%); }
+  .line80 { position: absolute; left: -6px; right: -6px; bottom: calc(18px + .8 * (100% - 28px)); border-top: 2px solid var(--acid); }
+  .line80 span { position: absolute; right: 6px; top: -7px; font: 600 10px/1 var(--mono); color: var(--acid); background: var(--ink); padding: 2px 6px; }
+  .streak { border: 2px solid var(--acid); padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .streak .tag { color: var(--acid); }
+  .streak b { display: block; font: 900 104px/.76 var(--display); font-stretch: 62%; letter-spacing: -.03em; margin-top: 10px; }
+  .streak b small { font-size: 34px; letter-spacing: 0; margin-left: 4px; }
+  .streak p { margin: 10px 0 0; font: 400 11.5px/1.45 var(--mono); color: #c9c9c1; }
+
+  /* receipt */
+  .rcpt { position: absolute; right: 36px; top: 18px; width: 336px; background: var(--paper); color: #000; padding: 22px 22px 40px; font: 500 11.5px/1.6 var(--mono);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 96% 100%, 92% calc(100% - 10px), 88% 100%, 84% calc(100% - 10px), 80% 100%, 76% calc(100% - 10px), 72% 100%, 68% calc(100% - 10px), 64% 100%, 60% calc(100% - 10px), 56% 100%, 52% calc(100% - 10px), 48% 100%, 44% calc(100% - 10px), 40% 100%, 36% calc(100% - 10px), 32% 100%, 28% calc(100% - 10px), 24% 100%, 20% calc(100% - 10px), 16% 100%, 12% calc(100% - 10px), 8% 100%, 4% calc(100% - 10px), 0 100%); }
+  .rcpt h1 { margin: 0; text-align: center; font: 900 54px/.82 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: -.01em; }
+  .rcpt .c { text-align: center; }
+  .rcpt .dash { border-top: 2px dashed #000; margin: 10px 0; }
+  .rcpt .r { display: flex; justify-content: space-between; gap: 10px; }
+  .rcpt .r span:last-child { text-align: right; white-space: nowrap; }
+  .rcpt .r.sk { font-weight: 600; }
+  .rcpt .r.sk span:last-child { background: #000; color: var(--paper); padding: 0 4px; }
+  .rcpt .sub { padding-left: 46px; opacity: .6; margin-top: -3px; }
+  .rcpt .tot { display: flex; justify-content: space-between; align-items: baseline; font: 900 30px/1 var(--display); font-stretch: 62%; text-transform: uppercase; }
+  .rcpt .bc { display: flex; gap: 2px; height: 40px; margin: 14px auto 6px; width: 220px; }
+  .rcpt .bc i { display: block; background: #000; }
+</style>
+</head>
+<body>
+
+<div class="hb">
+  <div class="seg"><span class="on">Today</span><span>Week</span><span>Settings</span></div>
+  <span>Your record</span>
+  <div class="x"><svg viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8" stroke="#ddd" stroke-width="1.6"/></svg></div>
+</div>
+
+<div class="page">
+  <div class="sheet">
+    <div class="meta"><span><b>Record of sitting offences</b></span><span>Thu 3 Dec · as of 14:22</span></div>
+
+    <div class="charge">
+      <div class="num">2<small>H</small>00<small>M</small></div>
+      <div class="lab">
+        <div class="tag">Headline charge · count 1</div>
+        <h2>Longest sitting stretch, today.</h2>
+        <p>10:51 to 12:51. Includes one skipped break and a sandwich eaten over the keyboard. Your back has been informed.</p>
+      </div>
+    </div>
+
+    <div class="sec-h"><h3>Today, minute by minute</h3><span class="tag">5 move breaks due · 4 taken · 3 snoozes · 1 skip</span></div>
+    <div class="tl">
+      <div class="brace"><span>Count 1 · 2 h 00 min</span></div>
+      <div class="pos sit" style="--a:26;--b:76"></div>
+      <div class="pos brk" style="--a:76;--b:81"></div>
+      <div class="pos sit" style="--a:81;--b:136"></div>
+      <div class="snz" style="--a:131">Z</div>
+      <div class="pos brk" style="--a:136;--b:141"></div>
+      <div class="pos sit long" style="--a:141;--b:261"></div>
+      <div class="pos skip" style="--a:201;--b:201"></div>
+      <div class="snz" style="--a:251">Z</div>
+      <div class="snz" style="--a:256">Z</div>
+      <div class="pos brk" style="--a:261;--b:266"></div>
+      <div class="pos sit" style="--a:266;--b:316"></div>
+      <div class="pos brk" style="--a:316;--b:321"></div>
+      <div class="pos sit" style="--a:321;--b:352"></div>
+      <div class="nowln"><span>now 14:22</span></div>
+      <div class="next"></div>
+      <div class="ax">
+        <span style="left:calc(30*100%/570)">09:00</span><span style="left:calc(90*100%/570)">10:00</span><span style="left:calc(150*100%/570)">11:00</span><span style="left:calc(210*100%/570)">12:00</span><span style="left:calc(270*100%/570)">13:00</span><span style="left:calc(330*100%/570)">14:00</span><span style="left:calc(390*100%/570)">15:00</span><span style="left:calc(450*100%/570)">16:00</span><span style="left:calc(510*100%/570)">17:00</span>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i style="background:#3a3a35"></i>Sitting</span>
+      <span><i style="background:var(--acid)"></i>Break taken</span>
+      <span><i style="border:2px solid var(--acid);width:2px;height:10px;border-width:0 0 0 2px"></i>Z = snoozed 5 min</span>
+      <span><i style="border:2px solid var(--paper)"></i>Skipped</span>
+      <span><i style="border:1px dashed var(--mute)"></i>Next, 14:41</span>
+    </div>
+
+    <div class="bottom">
+      <div>
+        <div class="sec-h" style="margin-top:0"><h3>This week</h3><span class="tag">Move breaks taken</span></div>
+        <div class="week">
+          <div class="line80"><span>80% keeps the streak</span></div>
+          <div class="d"><div class="b" style="height:calc(.86 * (100% - 18px))"><span>86</span></div><em>MON</em></div>
+          <div class="d"><div class="b" style="height:calc(1 * (100% - 18px))"><span>100</span></div><em>TUE</em></div>
+          <div class="d"><div class="b" style="height:calc(.83 * (100% - 18px))"><span>83</span></div><em>WED</em></div>
+          <div class="d"><div class="b today" style="height:calc(.8 * (100% - 18px))"><span>80</span></div><em style="color:var(--acid)">THU</em></div>
+          <div class="d off"><div class="b" style="height:calc(100% - 18px)"><span>Not yet</span></div><em>FRI</em></div>
+          <div class="d off"><div class="b" style="height:calc(100% - 18px)"><span>Week<br>end</span></div><em>SAT</em></div>
+          <div class="d off"><div class="b" style="height:calc(100% - 18px)"><span>Not our<br>problem</span></div><em>SUN</em></div>
+        </div>
+      </div>
+      <div class="streak">
+        <div class="tag">Streak · days at 80%+</div>
+        <b>6<small>days</small></b>
+        <p>Today sits at exactly 80%. One more skip and this number becomes 0. No pressure. Some pressure.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- the receipt -->
+  <div class="rcpt">
+    <h1>Get up.</h1>
+    <div class="c" style="margin-top:8px">Itemised receipt · desk no. 1<br>Thu 03 Dec 2026 · 14:22</div>
+    <div class="dash"></div>
+    <div class="r"><span>09:46 move break</span><span>taken</span></div>
+    <div class="r"><span>10:46 move break</span><span>taken</span></div>
+    <div class="sub">after 1 snooze</div>
+    <div class="r sk"><span>11:51 move break</span><span>SKIPPED</span></div>
+    <div class="sub">Esc held at takeover</div>
+    <div class="r"><span>12:51 move break</span><span>taken</span></div>
+    <div class="sub">after 2 snoozes, barely</div>
+    <div class="r"><span>13:46 move break</span><span>taken</span></div>
+    <div class="dash"></div>
+    <div class="r"><span>Eye breaks</span><span>8 of 9</span></div>
+    <div class="r"><span>Posture nags</span><span>10</span></div>
+    <div class="r"><span>Water</span><span>3 of 8 gl</span></div>
+    <div class="r"><span>Standing desk raised</span><span>0 times</span></div>
+    <div class="dash"></div>
+    <div class="r"><span>Taken</span><span>4 of 5 = 80%</span></div>
+    <div class="r"><span>Needed for streak</span><span>80%</span></div>
+    <div class="r"><span>Margin</span><span>0 breaks</span></div>
+    <div class="dash"></div>
+    <div class="tot"><span>Total sat</span><span>5 h 06 min</span></div>
+    <div class="dash"></div>
+    <div class="c">Thank you for sitting with us.<br>Please come again. Standing.</div>
+    <div class="bc"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i></div>
+    <div class="c" style="font-size:10px">1203 0956 0055 0008</div>
+  </div>
+</div>
+
+</body>
+</html>

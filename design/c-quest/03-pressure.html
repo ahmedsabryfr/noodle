@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1440x900">
+<title>Spine Quest . pressure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&family=Ubuntu:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+html, body { width: 1440px; height: 900px; background: #000; }
+.stage { position: absolute; inset: 0; overflow: hidden; }
+/* the drained desktop */
+.drain { position: absolute; inset: 0; filter: grayscale(.82) brightness(.72) contrast(1.05); }
+.ed { left: 48px; top: 92px; width: 900px; height: 700px; }
+.ed .tabs { height: 34px; background: #1b1a23; display: flex; font-family: var(--f-gnome); font-size: 13px; color: #8f8da3; }
+.ed .tabs div { padding: 9px 16px; } .ed .tabs .on { background: #16151d; color: #e6e4f2; }
+.ed .code { font-size: 14px; line-height: 23px; }
+
+/* red edges */
+.edges { position: absolute; inset: 32px 0 0 0; pointer-events: none; z-index: 20;
+  box-shadow: inset 0 0 0 6px rgba(255,46,99,.85), inset 0 0 90px 20px rgba(255,46,99,.55), inset 0 0 260px 40px rgba(120,0,40,.5);
+  animation: pulse 1.6s steps(2) infinite; }
+@keyframes pulse { 50% { box-shadow: inset 0 0 0 6px rgba(255,46,99,.5), inset 0 0 70px 10px rgba(255,46,99,.35), inset 0 0 220px 30px rgba(120,0,40,.4); } }
+
+/* hazard tape */
+.tape { position: absolute; left: 0; right: 0; height: 30px; z-index: 30; overflow: hidden;
+  background: repeating-linear-gradient(-45deg, #ffd23f 0 18px, #0b0920 18px 36px); }
+.tape span { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); background: #0b0920; color: var(--coin);
+  font-family: var(--f-tag); font-size: 14px; font-weight: 700; padding: 3px 18px; white-space: nowrap; letter-spacing: .12em; }
+.tape.t { top: 32px; } .tape.b { bottom: 0; }
+
+/* the warning panel */
+.warn { position: absolute; right: 40px; top: 94px; width: 452px; z-index: 35; }
+.warn .card { --bd: var(--hp-lo); --px: 6px; background: rgba(20,6,30,.94); padding: 22px 26px 24px; }
+.warn .k { display: flex; align-items: center; gap: 10px; font-family: var(--f-tag); font-size: 13px; color: var(--hp-lo); font-weight: 700; }
+.warn .k .sq { width: 12px; height: 12px; background: var(--hp-lo); animation: blink .8s steps(1) infinite; }
+.warn h2 { margin: 10px 0 0; font-family: var(--f-pix); font-weight: 700; font-size: 46px; line-height: 1; color: #fff; text-shadow: 4px 4px 0 #5a0020; }
+.warn h2 span { color: var(--hp-lo); display: block; font-size: 34px; margin-top: 4px; }
+.warn p { margin: 14px 0 0; font-size: 13.5px; line-height: 1.55; color: #e4d6ee; }
+.hpc { margin-top: 18px; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+.hpc .lb { white-space: nowrap; font-family: var(--f-tag); font-size: 12px; color: #ff8fab; }
+.hpc .bar i { --sw: 18px; --sh: 16px; background: #3a1030; }
+.hpc .bar i.on { --seg: var(--hp-lo); animation: blink .5s steps(1) infinite; }
+.hpc .v { font-family: var(--f-num); font-size: 18px; color: var(--hp-lo); }
+.timer { margin-top: 20px; background: #000; padding: 14px 18px 16px; box-shadow: 0 0 0 3px #ff2e63, inset 0 0 30px rgba(255,46,99,.25); display: flex; align-items: center; gap: 18px; }
+.timer .l { font-family: var(--f-tag); font-size: 12px; color: #ff8fab; line-height: 1.5; }
+.timer .l b { display: block; color: #fff; font-size: 15px; }
+.timer .n { margin-left: auto; font-family: var(--f-num); font-size: 64px; line-height: .9; color: var(--hp-lo); text-shadow: 0 0 18px rgba(255,46,99,.7); }
+.warn .acts { display: flex; gap: 16px; margin-top: 22px; align-items: center; }
+.warn .acts .btn { font-size: 20px; padding: 12px 20px 14px; }
+.warn .acts .skip { font-size: 12.5px; color: #ff8fab; line-height: 1.4; }
+.warn .acts .skip b { font-family: var(--f-pix); font-size: 16px; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.nosnooze { margin-top: 16px; font-size: 12px; color: #a98fb8; display: flex; gap: 10px; align-items: center; }
+.nosnooze s { font-family: var(--f-pix); font-size: 14px; color: #6a5a7a; text-decoration-color: var(--hp-lo); text-decoration-thickness: 2px; }
+
+/* the boss rising */
+.boss { position: absolute; right: 96px; bottom: -120px; z-index: 25; }
+.boss .spr { filter: drop-shadow(0 0 30px rgba(255,46,99,.55)) drop-shadow(10px 10px 0 rgba(0,0,0,.6)); animation: rise 1.2s steps(2) infinite; }
+@keyframes rise { 50% { transform: translateY(-8px); } }
+.shadowchair { position: absolute; left: 980px; bottom: 30px; z-index: 24; opacity: .2; filter: brightness(0); }
+
+/* colour meter on the left */
+.sat { position: absolute; left: 48px; bottom: 50px; z-index: 35; display: flex; align-items: center; gap: 14px; background: rgba(0,0,0,.75); padding: 10px 14px; box-shadow: 0 0 0 2px #3a1030; }
+.sat .lb { font-family: var(--f-tag); font-size: 12px; color: var(--ink-2); }
+.sat .bar i { --sw: 16px; --sh: 12px; }
+.sat .bar i.on:nth-child(1) { --seg: #ff2e63; } .sat .bar i.on:nth-child(2) { --seg: #ff9f1c; } .sat .bar i.on:nth-child(3) { --seg: #ffd23f; }
+.sat .t { font-size: 12px; color: var(--ink-3); }
+.ind.over { background: rgba(255,46,99,.55); }
+.ind.over .t { color: #fff; }
+.tease { position: absolute; left: 600px; top: 560px; z-index: 36; font-family: var(--f-pix); font-size: 15px; color: #ffd0dc; background: #3a1030; padding: 6px 10px; box-shadow: 0 0 0 2px #ff2e63; }
+.tease::before { content: ""; position: absolute; left: -10px; top: 12px; border: 5px solid transparent; border-right-color: #ff2e63; }
+</style>
+</head>
+<body>
+<div class="stage scan">
+  <div class="drain wall">
+    <div class="win ed">
+      <div class="hb"><div class="dots"><b></b></div><div class="tt">retry.py . api . Code</div><div class="dots"><b></b><b></b><b></b></div></div>
+      <div class="tabs"><div>invoice_sync.py</div><div class="on">retry.py</div><div>test_sync.py</div></div>
+<div class="code"><span class="ln">27</span><span class="k">def</span> <span class="f">with_retry</span>(fn):
+<span class="ln">28</span>    <span class="s">"""Wrap fn. Try again. Never stand up."""</span>
+<span class="ln">29</span>    <span class="k">async def</span> <span class="f">inner</span>(*a, **kw):
+<span class="ln">30</span>        attempt = <span class="n">0</span>
+<span class="ln">31</span>        <span class="k">while</span> <span class="k">True</span>:
+<span class="ln">32</span>            <span class="k">try</span>:
+<span class="ln">33</span>                <span class="k">return</span> <span class="k">await</span> <span class="f">fn</span>(*a, **kw)
+<span class="ln">34</span>            <span class="k">except</span> <span class="f">SyncError</span> <span class="k">as</span> err:
+<span class="ln">35</span>                <span class="k">if not</span> policy.<span class="f">should_retry</span>(err, attempt):
+<span class="ln">36</span>                    <span class="k">raise</span>
+<span class="ln">37</span>                <span class="k">await</span> asyncio.<span class="f">sleep</span>(policy.<span class="f">delay</span>(attempt))
+<span class="ln">38</span>                attempt += <span class="n">1</span>
+<span class="ln">39</span>    <span class="k">return</span> inner
+<span class="ln">40</span>
+<span class="ln">41</span>
+<span class="ln">42</span><span class="c"># the chair has been retrying me since 11:11</span>
+<span class="cur"><span class="ln">43</span><span class="k">def</span> <span class="f">jitter</span>(                                           </span>
+<span class="ln">44</span>
+<span class="ln">45</span>
+<span class="ln">46</span>
+<span class="ln">47</span>
+<span class="ln">48</span>
+</div>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div class="ws"><b class="cur"></b><b></b><b></b></div>
+    <div class="clock">Thu 3 Dec&nbsp;&nbsp;14:47</div>
+    <div class="right">
+      <div class="ind over"><span class="bang blink">!</span><span style="display:grid;place-items:center"><svg class="spr" viewBox="0 0 9 11" width="18" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM1 1h1v1h-1zM7 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM7 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM4 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM0 7h1v1h-1zM8 7h1v1h-1zM0 8h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM4 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1z"/><path fill="#4a3d9e" d="M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z"/><path fill="#ff2e63" d="M2 2h1v1h-1zM6 2h1v1h-1z"/></svg></span><span class="t">+6M</span></div>
+      <div class="sys">
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13.5 1 6a10 10 0 0 1 14 0z" fill="#f2f2f2"/></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#f2f2f2"/><path d="M11 5.5a4 4 0 0 1 0 5M12.8 3.5a7 7 0 0 1 0 9" stroke="#f2f2f2" stroke-width="1.5" fill="none"/></svg>
+        <svg width="22" height="16" viewBox="0 0 22 16"><rect x="1" y="4" width="17" height="9" rx="2" stroke="#f2f2f2" stroke-width="1.5" fill="none"/><rect x="3" y="6" width="10" height="5" fill="#f2f2f2"/><rect x="19" y="7" width="2" height="3" fill="#f2f2f2"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="edges"></div>
+  <div class="tape t"><span>Warning . boss approaching . warning</span></div>
+  <div class="tape b"><span>Lv 4 . pressure . you can still type, it just gets weird</span></div>
+
+  <div class="tease">The chair heard that keystroke.</div>
+
+  <div class="boss"><svg class="spr" viewBox="0 0 24 33" width="312" height="429" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b0920" d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM7 0h1v1h-1zM8 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM11 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM16 0h1v1h-1zM17 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM3 1h1v1h-1zM20 1h1v1h-1zM2 2h1v1h-1zM21 2h1v1h-1zM2 3h1v1h-1zM21 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM21 4h1v1h-1zM2 5h1v1h-1zM7 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM14 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM21 5h1v1h-1zM2 6h1v1h-1zM21 6h1v1h-1zM2 7h1v1h-1zM21 7h1v1h-1zM2 8h1v1h-1zM21 8h1v1h-1zM2 9h1v1h-1zM21 9h1v1h-1zM2 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM21 10h1v1h-1zM2 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM14 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM21 12h1v1h-1zM2 13h1v1h-1zM21 13h1v1h-1zM2 14h1v1h-1zM21 14h1v1h-1zM3 15h1v1h-1zM20 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM10 17h1v1h-1zM13 17h1v1h-1zM1 18h1v1h-1zM2 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM10 19h1v1h-1zM13 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM1 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM22 20h1v1h-1zM1 21h1v1h-1zM3 21h1v1h-1zM20 21h1v1h-1zM22 21h1v1h-1zM1 22h1v1h-1zM3 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM1 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM22 23h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM14 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM10 25h1v1h-1zM13 25h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM3 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM6 27h1v1h-1zM7 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM2 28h1v1h-1zM21 28h1v1h-1zM2 29h1v1h-1zM21 29h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM9 30h1v1h-1zM10 30h1v1h-1zM11 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM20 30h1v1h-1zM21 30h1v1h-1zM1 31h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM19 31h1v1h-1zM22 31h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM12 32h1v1h-1zM13 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM21 32h1v1h-1zM22 32h1v1h-1z"/><path fill="#a99cff" d="M4 1h1v1h-1zM19 1h1v1h-1zM3 2h1v1h-1zM20 2h1v1h-1zM4 21h1v1h-1zM19 21h1v1h-1z"/><path fill="#7465dc" d="M5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM4 2h1v1h-1zM19 2h1v1h-1zM3 3h1v1h-1zM20 3h1v1h-1zM3 4h1v1h-1zM20 4h1v1h-1zM3 5h1v1h-1zM20 5h1v1h-1zM3 6h1v1h-1zM20 6h1v1h-1zM3 7h1v1h-1zM20 7h1v1h-1zM3 8h1v1h-1zM20 8h1v1h-1zM3 9h1v1h-1zM20 9h1v1h-1zM3 10h1v1h-1zM20 10h1v1h-1zM3 11h1v1h-1zM20 11h1v1h-1zM3 12h1v1h-1zM20 12h1v1h-1zM3 13h1v1h-1zM20 13h1v1h-1zM4 14h1v1h-1zM19 14h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1z"/><path fill="#4a3d9e" d="M5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM13 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM17 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM12 6h1v1h-1zM13 6h1v1h-1zM18 6h1v1h-1zM19 6h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM4 10h1v1h-1zM19 10h1v1h-1zM4 11h1v1h-1zM19 11h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM19 13h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1z"/><path fill="#ff2e63" d="M6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM17 6h1v1h-1zM6 7h1v1h-1zM8 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1z"/><path fill="#9e1240" d="M9 6h1v1h-1zM14 6h1v1h-1zM9 7h1v1h-1zM14 7h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM17 8h1v1h-1z"/><path fill="#fff6ee" d="M7 7h1v1h-1zM16 7h1v1h-1zM6 11h1v1h-1zM8 11h1v1h-1zM10 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM17 11h1v1h-1z"/><path fill="#2a2360" d="M3 14h1v1h-1zM20 14h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM12 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM16 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM2 31h1v1h-1zM3 31h1v1h-1zM11 31h1v1h-1zM12 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1z"/><path fill="#6e6a9c" d="M11 17h1v1h-1zM12 17h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM11 19h1v1h-1zM12 19h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM17 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1z"/><path fill="#c4c1e4" d="M2 19h1v1h-1zM21 19h1v1h-1zM2 20h1v1h-1zM21 20h1v1h-1zM2 21h1v1h-1zM21 21h1v1h-1zM2 22h1v1h-1zM21 22h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM11 26h1v1h-1zM12 26h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1z"/></svg></div>
+
+  <div class="warn">
+    <div class="card pbox">
+      <div class="k"><span class="sq"></span>Boss warning</div>
+      <h2>The chair<span>approaches.</span></h2>
+      <p>You have ignored two quests. Colour is leaving your desktop one minute at a time. When it is gone, both screens become the arena and the 5 minute break starts on its own.</p>
+      <div class="hpc"><span class="lb">Spine HP</span>
+        <div class="bar"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="v">Critical</span></div>
+      <div class="timer">
+        <div class="l"><b>Takeover in</b>both monitors<br>no more cards</div>
+        <div class="n">4:00</div>
+      </div>
+      <div class="acts">
+        <span class="btn">Start quest</span>
+        <span class="skip"><b>Skip</b><br>logged in red, combo gone</span>
+      </div>
+      <div class="nosnooze"><s>Snooze</s><span>Off the menu. The snooze shop is closed.</span></div>
+    </div>
+  </div>
+
+  <div class="sat">
+    <span class="lb">Desktop colour</span>
+    <div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <span class="t">30% and falling</span>
+  </div>
+</div>
+</body>
+</html>

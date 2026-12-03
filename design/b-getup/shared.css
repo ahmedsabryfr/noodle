@@ -1,0 +1,119 @@
+/* Direction B, "GET UP." Shared tokens and desktop parts. */
+:root {
+  --ink: #0b0b0a;
+  --ink-2: #141412;
+  --ink-3: #1d1d1a;
+  --line: #2f2f2b;
+  --paper: #f2f2ec;
+  --mute: #8d8d84;
+  --dim: #5c5c55;
+  --acid: #e4ff3a;
+  --display: "Archivo", "Archivo Narrow", "Oswald", "Impact", sans-serif;
+  --mono: "IBM Plex Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --ui: "Ubuntu Sans", "Ubuntu", "Cantarell", "DejaVu Sans", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--paper); }
+body { font-family: var(--display); -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+
+.mono { font-family: var(--mono); }
+.acid { color: var(--acid); }
+.cond { font-stretch: 62%; }
+
+/* ---------- desktop ---------- */
+.desktop { position: absolute; overflow: hidden; background: #191917; }
+.desktop::before { /* wallpaper: plain, with the faintest grid so it reads as a surface */
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ---------- GNOME top bar ---------- */
+.topbar {
+  position: absolute; left: 0; right: 0; top: 0; height: 32px; z-index: 50;
+  background: #000; color: #f4f4f4; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8px 0 12px; font: 600 14px/1 var(--ui);
+}
+.ws { display: flex; gap: 5px; align-items: center; }
+.ws i { display: block; width: 7px; height: 7px; border-radius: 4px; background: #8a8a8a; }
+.ws i.on { width: 26px; background: #f4f4f4; }
+.clock { position: absolute; left: 50%; transform: translateX(-50%); white-space: pre; font-feature-settings: "tnum"; }
+.tray { display: flex; align-items: center; gap: 2px; height: 100%; }
+.sys { display: flex; align-items: center; gap: 11px; padding: 0 10px; height: 24px; }
+.sys svg { width: 16px; height: 16px; fill: #f4f4f4; display: block; }
+
+/* our indicator: just words */
+.ind {
+  height: 24px; display: inline-flex; align-items: center; padding: 0 9px; margin-right: 2px;
+  font: 800 15px/1 var(--display); font-stretch: 75%; letter-spacing: .03em; text-transform: uppercase;
+  color: #f4f4f4; white-space: nowrap; font-feature-settings: "tnum";
+}
+.ind.lo { text-transform: none; letter-spacing: .01em; }
+.ind.a { color: var(--acid); }
+.ind.inv { background: var(--acid); color: #000; }
+.ind.open { background: #ffffff1f; border-radius: 0; }
+.blink { animation: blink 1s steps(1, end) infinite; }
+@keyframes blink { 50% { background: #000; color: var(--acid); } }
+
+/* ---------- dock ---------- */
+.dock {
+  position: absolute; left: 0; top: 32px; bottom: 0; width: 58px; z-index: 40;
+  background: #0e0e0d; border-right: 1px solid #ffffff0d;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 10px;
+}
+.dock b { display: block; width: 40px; height: 40px; border-radius: 9px; background: #2a2a27; position: relative; }
+.dock b svg { position: absolute; inset: 9px; width: 22px; height: 22px; }
+.dock b.run::before { content: ""; position: absolute; left: -9px; top: 17px; width: 4px; height: 6px; border-radius: 2px; background: #ddd; }
+.dock .grid { margin-top: auto; margin-bottom: 12px; background: transparent; }
+
+/* ---------- code editor window ---------- */
+.win {
+  position: absolute; background: #1b1b1d; border-radius: 10px 10px 0 0; overflow: hidden;
+  box-shadow: 0 0 0 1px #ffffff12, 0 18px 50px #0009;
+  font: 400 13px/20px var(--mono);
+}
+.win .tb { height: 36px; background: #232326; display: flex; align-items: center; padding: 0 12px; gap: 14px; color: #a9a9b0; font: 500 13px/1 var(--ui); border-bottom: 1px solid #000; }
+.win .tb .t { flex: 1; text-align: center; }
+.win .tb .btns { display: flex; gap: 8px; }
+.win .tb .btns i { width: 14px; height: 14px; border-radius: 7px; background: #3a3a3e; display: block; }
+.win .body { display: flex; position: absolute; top: 36px; left: 0; right: 0; bottom: 0; }
+.win .side { width: 190px; background: #18181a; border-right: 1px solid #000; padding: 10px 0; color: #8b8b93; font: 400 12.5px/24px var(--ui); white-space: nowrap; flex: none; }
+.win .side div { padding-left: 16px; }
+.win .side .d { color: #b8b8c0; }
+.win .side .sel { background: #2b2b31; color: #e6e6ea; }
+.win .tabs { height: 32px; background: #18181a; display: flex; font: 400 12.5px/32px var(--ui); color: #85858d; }
+.win .tabs span { padding: 0 16px; border-right: 1px solid #000; white-space: nowrap; }
+.win .tabs .on { background: #1b1b1d; color: #e6e6ea; }
+.win .main { flex: 1; min-width: 0; position: relative; }
+.code { padding: 10px 0; white-space: pre; color: #c9c9cf; display: flex; flex-direction: column; }
+.code div { display: block; min-height: 20px; }
+.code div::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 52px; padding-right: 18px; text-align: right; color: #4a4a52; }
+.code { counter-reset: ln 40; }
+.code .k { color: #c792ea; }
+.code .f { color: #82aaff; }
+.code .s { color: #addb67; }
+.code .c { color: #6b6b75; font-style: italic; }
+.code .n { color: #f78c6c; }
+.code .ty { color: #7fdbca; }
+.code .cur { box-shadow: inset 2px 0 #e6e6ea; }
+.code div.hl { background: #ffffff08; }
+
+/* ---------- notices ---------- */
+.stamp {
+  font: 900 22px/1 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: .04em;
+  border: 4px solid currentColor; padding: 6px 10px 5px; display: inline-block;
+}
+.btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font: 800 17px/1 var(--display); font-stretch: 75%; text-transform: uppercase; letter-spacing: .03em;
+  padding: 14px 16px; border: 2px solid currentColor;
+}
+.btn small { font: 500 11px/1.3 var(--mono); text-transform: none; letter-spacing: 0; }
+.rule { height: 0; border-top: 2px dashed currentColor; opacity: .55; }
+.field { display: grid; grid-template-columns: 112px 1fr; font: 500 12px/1.5 var(--mono); }
+.field dt { opacity: .6; text-transform: uppercase; letter-spacing: .04em; }
+.field dd { margin: 0; }
+
+/* frame label for presentation (outside the "product") */
+.tag { font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }

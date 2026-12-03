@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1440x900">
+<title>B · GET UP. · Nudge and nag</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Ubuntu+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  html, body { width: 1440px; height: 900px; }
+  .half { position: absolute; top: 0; width: 719px; height: 900px; overflow: hidden; }
+  .half.l { left: 0; }
+  .half.r { left: 721px; }
+  .seam { position: absolute; left: 719px; top: 0; width: 2px; height: 900px; background: var(--acid); z-index: 90; }
+  .desktop { left: 0; top: 0; width: 719px; height: 786px; }
+
+  /* level band */
+  .band { position: absolute; left: 0; bottom: 0; width: 719px; height: 114px; background: var(--ink); overflow: hidden; }
+  .band .lv { position: absolute; left: 22px; bottom: -14px; font: 900 132px/1 var(--display); font-stretch: 62%; letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; }
+  .band .lv em { font-style: normal; color: var(--acid); }
+  .band .meta { position: absolute; right: 24px; top: 20px; text-align: right; font: 500 11.5px/1.7 var(--mono); color: var(--mute); letter-spacing: .04em; }
+  .band .meta b { color: var(--paper); font-weight: 600; }
+
+  /* the notice */
+  .notice { position: absolute; z-index: 70; background: var(--acid); color: #000; box-shadow: 0 0 0 1px #000, 0 24px 60px #000b; }
+  .notice::before { /* arrow up to indicator */
+    content: ""; position: absolute; top: -8px; width: 16px; height: 16px; background: var(--acid); transform: rotate(45deg);
+  }
+  .n-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 14px 16px 0; }
+  .n-top h3 { margin: 0; font: 900 24px/.92 var(--display); font-stretch: 62%; text-transform: uppercase; letter-spacing: .005em; word-spacing: .08em; }
+  .n-top .no { font: 600 11px/1.4 var(--mono); text-align: right; }
+  .n-sub { padding: 6px 16px 0; font: 500 10.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .notice .rule { margin: 12px 16px; }
+  .notice .field { padding: 0 16px; grid-template-columns: 92px 1fr; font-size: 12px; line-height: 1.55; }
+  .notice .field dt { opacity: .65; }
+  .notice .field dd b { font-weight: 600; }
+  .shout { padding: 0 12px; font: 900 104px/.78 var(--display); font-stretch: 62%; letter-spacing: -.03em; text-transform: uppercase; margin-top: 4px; }
+  .notice .btns { padding: 14px 16px 0; display: grid; gap: 8px; }
+  .notice .btn.go { background: #000; color: var(--acid); border-color: #000; }
+  .notice .btn.snz { color: #000; }
+  .notice .btn.snz small { text-align: right; }
+  .n-foot { display: flex; align-items: center; gap: 10px; padding: 12px 16px 14px; font: 500 10.5px/1.35 var(--mono); }
+  .segs { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; height: 8px; width: 120px; flex: none; }
+  .segs i { background: #000; display: block; }
+  .segs i.gone { background: transparent; box-shadow: inset 0 0 0 1px #0006; }
+
+  /* nudge */
+  .nudge { right: 12px; top: 42px; width: 340px; }
+  .nudge::before { right: 103px; }
+
+  /* nag */
+  .nag { right: 12px; top: 42px; width: 520px; }
+  .nag::before { right: 116px; }
+  .nag .n-top h3 { font-size: 34px; }
+  .nag .shout { font-size: 178px; padding: 0 14px; margin-top: 6px; }
+  .nag .field { grid-template-columns: 124px 1fr; font-size: 13px; padding: 0 18px; }
+  .nag .n-top, .nag .n-sub { padding-left: 18px; padding-right: 18px; }
+  .nag .rule { margin: 14px 18px; }
+  .nag .btns { padding: 16px 18px 0; grid-template-columns: 1fr 1fr; }
+  .nag .btn { font-size: 19px; padding: 16px; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; }
+  .nag .btn.snz small { text-align: left; }
+  .nag .n-foot { padding: 14px 18px 16px; font-size: 11px; }
+  .nag .stamp-wrap { position: absolute; right: 20px; top: 24px; transform: rotate(-9deg); animation: slam .5s cubic-bezier(.2,0,.1,1) both; }
+  .nag .stamp { font-size: 33px; border-width: 5px; padding: 8px 14px 6px; background: var(--acid); color: #000; letter-spacing: .03em; box-shadow: 0 0 0 3px var(--acid), 0 0 0 4px #000; }
+  @keyframes slam { 0% { transform: rotate(-9deg) scale(2.4); opacity: 0; } 60% { transform: rotate(-9deg) scale(.96); opacity: 1; } 100% { transform: rotate(-9deg) scale(1); } }
+  .copy2 { display: flex; justify-content: space-between; margin: 0 18px; padding-top: 12px; border-top: 2px solid #000; font: 600 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+
+  .win.small .side { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ================= LEFT: LEVEL 2, NUDGE ================= -->
+<div class="half l">
+  <div class="desktop">
+    <div class="topbar">
+      <div class="ws"><i class="on"></i><i></i><i></i></div>
+      <div class="clock">Thu 3 Dec  14:41</div>
+      <div class="tray">
+        <div class="ind a">Up.</div>
+        <div class="sys">
+          <svg viewBox="0 0 16 16"><path d="M8 3C5.2 3 2.7 4.1.9 5.9L2.3 7.3C3.8 5.9 5.8 5 8 5s4.2.9 5.7 2.3l1.4-1.4C13.3 4.1 10.8 3 8 3zm0 4c-1.7 0-3.2.7-4.3 1.7l1.4 1.4c.7-.7 1.8-1.1 2.9-1.1s2.2.4 2.9 1.1l1.4-1.4C11.2 7.7 9.7 7 8 7zm0 4c-.6 0-1.1.2-1.4.6L8 13l1.4-1.4c-.3-.4-.8-.6-1.4-.6z"/></svg>
+          <svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2zM11 5.2c1.2.7 2 1.9 2 2.8s-.8 2.1-2 2.8l-.7-1.2c.8-.5 1.3-1.1 1.3-1.6s-.5-1.1-1.3-1.6z"/></svg>
+          <svg viewBox="0 0 16 16"><path d="M5 2h4v1.5h2c.6 0 1 .4 1 1V14c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1V4.5c0-.6.4-1 1-1h2zM3.5 5v8.5h7V5zm1 4h5v3.5h-5z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="win" style="left: 22px; top: 54px; width: 700px; height: 760px;">
+      <div class="tb"><div class="btns"><i></i></div><div class="t">retry.ts  ·  sync-service  ·  Code</div><div class="btns"><i></i><i></i><i></i></div></div>
+      <div class="body"><div class="main">
+        <div class="tabs"><span>queue.ts</span><span class="on">retry.ts</span><span>backoff.ts</span></div>
+        <div class="code">
+<div><span class="k">export async function</span> <span class="f">withRetry</span>&lt;<span class="ty">T</span>&gt;(</div>
+<div>  fn: () =&gt; <span class="ty">Promise</span>&lt;<span class="ty">T</span>&gt;,</div>
+<div>  opts: <span class="ty">RetryOptions</span> = {},</div>
+<div>): <span class="ty">Promise</span>&lt;<span class="ty">T</span>&gt; {</div>
+<div>  <span class="k">const</span> max = opts.attempts ?? <span class="n">5</span>;</div>
+<div>  <span class="k">let</span> lastErr: <span class="ty">unknown</span>;</div>
+<div> </div>
+<div>  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; max; i++) {</div>
+<div>    <span class="k">try</span> {</div>
+<div>      <span class="k">return await</span> <span class="f">fn</span>();</div>
+<div>    } <span class="k">catch</span> (err) {</div>
+<div>      lastErr = err;</div>
+<div>      <span class="k">if</span> (!<span class="f">isRetryable</span>(err)) <span class="k">throw</span> err;</div>
+<div>      <span class="k">await</span> <span class="f">sleep</span>(<span class="f">backoff</span>(i, opts.baseMs ?? <span class="n">200</span>));</div>
+<div>    }</div>
+<div>  }</div>
+<div> </div>
+<div>  <span class="c">// TODO: one more edge case, then I stand up</span></div>
+<div>  <span class="k">throw new</span> <span class="ty">RetryExhaustedError</span>(max, lastErr);</div>
+<div>}</div>
+<div> </div>
+<div><span class="k">export function</span> <span class="f">isRetryable</span>(err: <span class="ty">unknown</span>): <span class="ty">boolean</span> {</div>
+<div>  <span class="k">if</span> (err <span class="k">instanceof</span> <span class="ty">HttpError</span>) <span class="k">return</span> err.status &gt;= <span class="n">500</span>;</div>
+<div>  <span class="k">if</span> (err <span class="k">instanceof</span> <span class="ty">RateLimitError</span>) <span class="k">return true</span>;</div>
+<div class="hl cur">  <span class="k">return</span> err <span class="k">instanceof</span> <span class="ty">TimeoutError</span>;</div>
+<div>}</div>
+<div> </div>
+<div><span class="k">export const</span> <span class="f">sleep</span> = (ms: <span class="ty">number</span>) =&gt;</div>
+<div>  <span class="k">new</span> <span class="ty">Promise</span>((r) =&gt; <span class="f">setTimeout</span>(r, ms));</div>
+<div> </div>
+<div><span class="c">// it is fine. the chair is ergonomic. probably.</span></div>
+<div> </div>
+<div> </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="notice nudge">
+      <div class="n-top"><h3>Notice of<br>sitting</h3><div class="no">No. 1203-06<br>Page 1 of 1</div></div>
+      <div class="n-sub">Issued 14:41 · Thu 3 Dec</div>
+      <div class="rule"></div>
+      <dl class="field" style="margin:0">
+        <dt>Offence</dt><dd><b>Sitting, 50 min</b></dd>
+        <dt>Location</dt><dd>The chair. You know the one.</dd>
+        <dt>Penalty</dt><dd>Stand up. 5 min.</dd>
+      </dl>
+      <div class="rule"></div>
+      <div class="shout">Get up.</div>
+      <div class="btns">
+        <div class="btn go">Start break <span style="font-size:20px">&#8594;</span></div>
+        <div class="btn snz">5 more minutes <small>1 of 2.<br>We are counting.</small></div>
+      </div>
+      <div class="n-foot">
+        <div class="segs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="gone"></i><i class="gone"></i><i class="gone"></i><i class="gone"></i><i class="gone"></i><i class="gone"></i></div>
+        <span>Leaves in 14 s. Leaving counts as ignored.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="lv">02 Nudge<em>.</em></div>
+    <div class="meta"><b>0:00 · break is due</b><br>Drops after 3 s of no typing<br>Small. Polite. Once.</div>
+  </div>
+</div>
+
+<div class="seam"></div>
+
+<!-- ================= RIGHT: LEVEL 3, NAG ================= -->
+<div class="half r">
+  <div class="desktop">
+    <div class="topbar">
+      <div class="ws"><i class="on"></i><i></i><i></i></div>
+      <div class="clock">Thu 3 Dec  14:49</div>
+      <div class="tray">
+        <div class="ind inv blink">Up. Now.</div>
+        <div class="sys">
+          <svg viewBox="0 0 16 16"><path d="M8 3C5.2 3 2.7 4.1.9 5.9L2.3 7.3C3.8 5.9 5.8 5 8 5s4.2.9 5.7 2.3l1.4-1.4C13.3 4.1 10.8 3 8 3zm0 4c-1.7 0-3.2.7-4.3 1.7l1.4 1.4c.7-.7 1.8-1.1 2.9-1.1s2.2.4 2.9 1.1l1.4-1.4C11.2 7.7 9.7 7 8 7zm0 4c-.6 0-1.1.2-1.4.6L8 13l1.4-1.4c-.3-.4-.8-.6-1.4-.6z"/></svg>
+          <svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2zM11 5.2c1.2.7 2 1.9 2 2.8s-.8 2.1-2 2.8l-.7-1.2c.8-.5 1.3-1.1 1.3-1.6s-.5-1.1-1.3-1.6z"/></svg>
+          <svg viewBox="0 0 16 16"><path d="M5 2h4v1.5h2c.6 0 1 .4 1 1V14c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1V4.5c0-.6.4-1 1-1h2zM3.5 5v8.5h7V5zm1 4h5v3.5h-5z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="win" style="left: -40px; top: 54px; width: 760px; height: 760px;">
+      <div class="tb"><div class="btns"><i></i></div><div class="t">retry.ts  ·  sync-service  ·  Code</div><div class="btns"><i></i><i></i><i></i></div></div>
+      <div class="body"><div class="main">
+        <div class="tabs"><span>queue.ts</span><span class="on">retry.ts</span><span>backoff.ts</span></div>
+        <div class="code">
+<div><span class="k">export async function</span> <span class="f">withRetry</span>&lt;<span class="ty">T</span>&gt;(</div>
+<div>  fn: () =&gt; <span class="ty">Promise</span>&lt;<span class="ty">T</span>&gt;,</div>
+<div>  opts: <span class="ty">RetryOptions</span> = {},</div>
+<div>): <span class="ty">Promise</span>&lt;<span class="ty">T</span>&gt; {</div>
+<div>  <span class="k">const</span> max = opts.attempts ?? <span class="n">5</span>;</div>
+<div>  <span class="k">let</span> lastErr: <span class="ty">unknown</span>;</div>
+<div> </div>
+<div>  <span class="k">for</span> (<span class="k">let</span> i = <span class="n">0</span>; i &lt; max; i++) {</div>
+<div>    <span class="k">try</span> {</div>
+<div>      <span class="k">return await</span> <span class="f">fn</span>();</div>
+<div>    } <span class="k">catch</span> (err) {</div>
+<div>      lastErr = err;</div>
+<div>      <span class="k">if</span> (!<span class="f">isRetryable</span>(err)) <span class="k">throw</span> err;</div>
+<div>      <span class="k">await</span> <span class="f">sleep</span>(<span class="f">backoff</span>(i, opts.baseMs ?? <span class="n">200</span>));</div>
+<div>    }</div>
+<div>  }</div>
+<div> </div>
+<div>  <span class="c">// TODO: one more edge case, then I stand up</span></div>
+<div>  <span class="c">// TODO: ok two more</span></div>
+<div>  <span class="k">throw new</span> <span class="ty">RetryExhaustedError</span>(max, lastErr);</div>
+<div>}</div>
+<div> </div>
+<div><span class="k">export function</span> <span class="f">isRetryable</span>(err: <span class="ty">unknown</span>): <span class="ty">boolean</span> {</div>
+<div>  <span class="k">if</span> (err <span class="k">instanceof</span> <span class="ty">HttpError</span>) <span class="k">return</span> err.status &gt;= <span class="n">500</span>;</div>
+<div>  <span class="k">if</span> (err <span class="k">instanceof</span> <span class="ty">RateLimitError</span>) <span class="k">return true</span>;</div>
+<div>  <span class="k">if</span> (err <span class="k">instanceof</span> <span class="ty">SocketHangUp</span>) <span class="k">return true</span>;</div>
+<div class="hl cur">  <span class="k">return</span> err <span class="k">instanceof</span> <span class="ty">TimeoutError</span>;</div>
+<div>}</div>
+<div> </div>
+<div><span class="k">export const</span> <span class="f">sleep</span> = (ms: <span class="ty">number</span>) =&gt;</div>
+<div>  <span class="k">new</span> <span class="ty">Promise</span>((r) =&gt; <span class="f">setTimeout</span>(r, ms));</div>
+<div> </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="notice nag">
+      <div class="n-top"><h3>Notice of<br>sitting</h3></div>
+      <div class="n-sub">No. 1203-06 · 14:49</div>
+      <div class="rule"></div>
+      <dl class="field" style="margin:0">
+        <dt>Offence</dt><dd><b>Sitting, 58 min</b> and counting</dd>
+        <dt>Prior</dt><dd>Snoozed at 14:41. Ignored at 14:46.</dd>
+        <dt>Excuse on file</dt><dd>"One more commit."</dd>
+        <dt>Penalty</dt><dd>Stand up. 5 min. Same as before.<br>The price did not go down.</dd>
+      </dl>
+      <div class="stamp-wrap"><div class="stamp">Second notice</div></div>
+      <div class="rule"></div>
+      <div class="shout">Still<br>here?</div>
+      <div class="btns">
+        <div class="btn go">Start break <small style="color:var(--acid);opacity:.8">5 min. Legs only.</small></div>
+        <div class="btn snz">5 more minutes <small>2 of 2. The last one.<br>We wrote it down.</small></div>
+      </div>
+      <div class="n-foot" style="padding-bottom:12px">
+        <div class="segs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="gone"></i><i class="gone"></i></div>
+        <span>After this one there is no snooze button. There is only the floor.</span>
+      </div>
+      <div class="copy2" style="margin-bottom:14px"><span>Copy 2 of 2 is on your other monitor</span><span>Looking away will not help</span></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="lv">03 Nag<em>.</em></div>
+    <div class="meta"><b>+3 min ignored</b><br>Bigger. Both monitors. One dry ding.<br>Last snooze offered here.</div>
+  </div>
+</div>
+
+</body>
+</html>

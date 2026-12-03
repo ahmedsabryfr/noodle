@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="draftboard:size" content="1440x900">
+<meta name="viewport" content="width=1440">
+<title>Noodle · pressure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+html, body { width: 1440px; height: 900px; overflow: hidden; margin: 0; }
+body { position: relative; }
+
+.ed { position: absolute; border-radius: 14px; overflow: hidden; background: #1b1418; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 70px rgba(0,0,0,.55); font-family: var(--mono); }
+.ed .tb { height: 38px; background: #241b20; display: flex; align-items: center; padding: 0 14px; gap: 10px; font-family: "Cantarell", var(--text); font-size: 13px; font-weight: 700; color: #cbbcc3; }
+.ed .tb .dots { margin-left: auto; display: flex; gap: 8px; }
+.ed .tb .dots i { width: 13px; height: 13px; border-radius: 99px; background: #3b2f35; display: block; }
+.ed .tabs { height: 30px; display: flex; background: #201820; font-size: 12px; color: #9b8a92; }
+.ed .tabs span { padding: 7px 14px; border-right: 1px solid #2c2228; }
+.ed .tabs span.on { background: #1b1418; color: #f1e5ea; }
+.ed .code { padding: 12px 0; font-size: 13px; line-height: 21px; color: #e9dde2; white-space: pre; }
+.ed .ln { display: inline-block; width: 46px; text-align: right; padding-right: 16px; color: #5d4c55; }
+.ed .hl { background: rgba(255,255,255,.04); }
+.ed .k { color: #f38ba8; } .ed .s { color: #a6e3a1; } .ed .c { color: #7f6c76; font-style: italic; } .ed .f { color: #89b4fa; }
+.ed .v { color: #f5e0dc; } .ed .t { color: #f9e2af; } .ed .n { color: #fab387; }
+
+.drain { position: absolute; inset: 0; filter: grayscale(.92) brightness(.78) contrast(.95); }
+.term { position: absolute; left: 1080px; top: 380px; width: 330px; height: 300px; border-radius: 14px; background: #141012; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 70px rgba(0,0,0,.55); font-family: var(--mono); font-size: 13px; line-height: 21px; color: #d8cdd2; }
+.term .tb { height: 34px; background: #201920; display: flex; align-items: center; justify-content: center; font-family: "Cantarell", var(--text); font-weight: 700; font-size: 13px; color: #b9aab2; }
+.term pre { padding: 12px 16px; font-family: inherit; white-space: pre; }
+.term .ok { color: #a6e3a1; } .term .no { color: #f38ba8; } .term .d { color: #7f6c76; }
+.glow { position: absolute; inset: 0; z-index: 30; pointer-events: none; box-shadow: inset 0 0 160px 30px rgba(255, 90, 70, .55), inset 0 0 40px 6px rgba(255, 140, 90, .5); animation: pulse 2.6s ease-in-out infinite; }
+.layer { position: absolute; left: 0; top: 0; z-index: 44; }
+.press { position: absolute; z-index: 45; left: 480px; top: 384px; width: 560px; padding: 30px 34px 26px; text-align: left; }
+.press .kicker { color: #ffb2a8; }
+.press h2 { font-family: var(--display); font-weight: 700; font-size: 36px; line-height: 1.02; letter-spacing: -.6px; margin-top: 8px; }
+.count { display: flex; align-items: flex-end; gap: 16px; margin-top: 18px; padding: 16px 20px; border-radius: 20px; background: rgba(0,0,0,.28); }
+.count .lab { font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--muted); line-height: 1.1; padding-bottom: 10px; }
+.count .big { font-family: var(--display); font-weight: 700; font-size: 74px; line-height: .9; color: var(--tomato); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+.count .snz { margin-left: auto; text-align: right; font-size: 13px; font-weight: 800; color: var(--dim); padding-bottom: 8px; }
+.count .snz .dots { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+.count .snz .dots i { width: 22px; height: 22px; border-radius: 99px; display: block; box-shadow: inset 0 0 0 2px #6c4d5d; position: relative; }
+.count .snz .dots i::after { content: ""; position: absolute; left: 3px; right: 3px; top: 10px; height: 2px; background: #8d6b7c; transform: rotate(-45deg); }
+.press p { font-size: 16.5px; line-height: 1.45; color: #ead0d9; font-weight: 600; margin-top: 16px; }
+.press .bt { display: flex; gap: 10px; margin-top: 20px; }
+.press .btn { height: 50px; font-size: 17.5px; }
+.still { position: absolute; z-index: 45; right: 36px; bottom: 30px; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 16px; background: rgba(13,9,12,.8); font-size: 14px; font-weight: 700; color: var(--muted); box-shadow: 0 0 0 1px var(--line); }
+.still kbd { font-family: var(--mono); font-size: 12px; padding: 2px 7px; border-radius: 6px; background: #2e2229; color: var(--ink); }
+.tag { position: absolute; left: 30px; bottom: 30px; z-index: 70; display: flex; align-items: center; gap: 12px; background: rgba(13,9,12,.82); padding: 10px 18px 10px 12px; border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+.tag .lv { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 20px; color: #2e0703; background: #ff8a4c; }
+.tag b { font-family: var(--display); font-weight: 600; font-size: 18px; display: block; }
+.tag span { font-size: 13px; font-weight: 700; color: var(--dim); }
+
+</style>
+</head>
+<body>
+
+<div class="drain">
+  <div class="wall"><svg class="squiggle" style="left:-60px;top:380px" width="700" height="420" viewBox="0 0 700 420"><path d="M20 300 C120 120 220 380 330 200 S520 40 680 160" fill="none" stroke="#ffc95c" stroke-width="44" stroke-linecap="round"/></svg><svg class="squiggle" style="right:-80px;top:520px" width="620" height="380" viewBox="0 0 620 380"><path d="M30 60 C200 40 160 300 330 280 S560 120 600 340" fill="none" stroke="#c792ea" stroke-width="40" stroke-linecap="round"/></svg></div>
+  <div class="ed" style="left:54px;top:84px;width:780px;height:740px"><div class="tb">~/work/checkout-api<div class="dots"><i></i><i></i><i></i></div></div><div class="tabs"><span class="on">ship.ts</span><span>chair.ts</span><span>README.md</span></div><div class="code"><div><span class="ln">38</span><span class="k">import</span> { <span class="v">Chair</span>, <span class="v">Spine</span> } <span class="k">from</span> <span class="s">"./body"</span>;</div><div><span class="ln">39</span></div><div><span class="ln">40</span><span class="c">// TODO: stand up after this commit</span></div><div><span class="ln">41</span><span class="k">export async function</span> <span class="f">ship</span>(<span class="v">feature</span>: <span class="t">Feature</span>) {</div><div><span class="ln">42</span>  <span class="k">const</span> <span class="v">chair</span> = <span class="k">await</span> <span class="v">Chair</span>.<span class="f">occupy</span>({ <span class="v">hours</span>: <span class="n">Infinity</span> });</div><div><span class="ln">43</span>  <span class="k">for</span> (<span class="k">const</span> <span class="v">task</span> <span class="k">of</span> <span class="v">feature</span>.<span class="v">tasks</span>) {</div><div class="hl"><span class="ln">44</span>    <span class="k">await</span> <span class="f">oneMoreCommit</span>(<span class="v">task</span>);</div><div><span class="ln">45</span>    <span class="v">spine</span>.<span class="f">bend</span>(<span class="n">0.4</span>); <span class="c">// fine, it is fine</span></div><div><span class="ln">46</span>  }</div><div><span class="ln">47</span>  <span class="k">if</span> (<span class="v">standingDesk</span>.<span class="v">mode</span> === <span class="s">"standing"</span>) {</div><div><span class="ln">48</span>    <span class="k">throw new</span> <span class="t">Error</span>(<span class="s">"unreachable"</span>);</div><div><span class="ln">49</span>  }</div><div><span class="ln">50</span>  <span class="k">return</span> <span class="v">chair</span>.<span class="f">release</span>(); <span class="c">// never called</span></div><div><span class="ln">51</span>}</div><div><span class="ln">52</span></div><div><span class="ln">53</span><span class="k">export const</span> <span class="v">lunch</span> = () =&gt; <span class="v">keyboard</span>.<span class="f">crumbs</span>++;</div><div><span class="ln">54</span></div><div><span class="ln">55</span><span class="k">function</span> <span class="f">stretch</span>() {</div><div><span class="ln">56</span>  <span class="c">// deprecated since 2019</span></div><div><span class="ln">57</span>}</div><div><span class="ln">58</span></div><div><span class="ln">59</span><span class="k">type</span> <span class="t">Posture</span> = <span class="s">"shrimp"</span> | <span class="s">"croissant"</span> | <span class="s">"gremlin"</span>;</div><div><span class="ln">60</span></div><div><span class="ln">61</span><span class="k">const</span> <span class="v">today</span>: <span class="t">Posture</span> = <span class="s">"croissant"</span>;</div></div></div>
+  <div class="term"><div class="tb">tests</div><pre><span class="d">$</span> npm test
+<span class="ok">PASS</span>  checkout.spec
+<span class="ok">PASS</span>  cart.spec
+<span class="no">FAIL</span>  posture.spec
+  <span class="no">expected: straight</span>
+  <span class="no">received "croissant"</span>
+
+<span class="d">1 failed, 2 passed</span>
+<span class="d">$</span> git commit -m "one more"</pre></div>
+</div>
+<div class="topbar" style=""><div class="ws"><i></i><i class="on"></i><i></i></div><div class="clock">Thu 3 Dec  14:47</div><div class="right"><div class="ind late"><svg width="20.2" height="22" viewBox="0 0 44 48" style="overflow:visible"><path d="M20 13 C20 22 20 30 20 36 C20 42 25 44 33 43" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 3.4" stroke-linecap="round" opacity=".75"/><circle cx="20" cy="13" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 3.4" opacity=".75"/></svg><span>+6m</span></div><div class="sys"><svg viewBox="0 0 16 16"><path d="M8 13.2 1.2 5.6C3 4 5.4 3 8 3s5 1 6.8 2.6Z" fill="#f2ecee"/></svg><svg viewBox="0 0 16 16"><path d="M2 6h2.6L8 3v10L4.6 10H2Z" fill="#f2ecee"/><path d="M10.4 5.4a3.6 3.6 0 0 1 0 5.2M12.3 3.6a6.2 6.2 0 0 1 0 8.8" fill="none" stroke="#f2ecee" stroke-width="1.4" stroke-linecap="round"/></svg><svg viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="11.5" height="7" rx="1.8" fill="none" stroke="#f2ecee" stroke-width="1.3"/><rect x="3" y="6" width="6.6" height="4" rx=".8" fill="#f2ecee"/><rect x="13.6" y="6.6" width="1.4" height="2.8" rx=".6" fill="#f2ecee"/></svg><svg viewBox="0 0 16 16"><path d="M8 2v5.2" stroke="#f2ecee" stroke-width="1.6" stroke-linecap="round"/><path d="M4.6 4.2a5 5 0 1 0 6.8 0" fill="none" stroke="#f2ecee" stroke-width="1.6" stroke-linecap="round"/></svg></div></div></div>
+<div class="glow"></div>
+<div class="layer"><svg class="noodle " viewBox="0 0 1440 900" width="1440" height="900" style="overflow:visible;" xmlns="http://www.w3.org/2000/svg"><path d="M627.0 226 C627.0 268.0 634.8 276.4 634.8 298.0 C627.0 307.6 627.0 346 640 346 C653.0 346 653.0 307.6 645.2 298.0 C645.2 276.4 653.0 268.0 653.0 226 Z" fill="#ffc95c" stroke="#4a1a14" stroke-width="5" paint-order="stroke"/><ellipse cx="636.36" cy="322.0" rx="2.6" ry="4.16" fill="#fff4cf" opacity=".9"/><path d="M885.0 252 C885.0 295.4 894.0 304.08 894.0 326.4 C885.0 336.32 885.0 376 900 376 C915.0 376 915.0 336.32 906.0 326.4 C906.0 304.08 915.0 295.4 915.0 252 Z" fill="#ffc95c" stroke="#4a1a14" stroke-width="5" paint-order="stroke"/><ellipse cx="895.8" cy="351.2" rx="3.0" ry="4.8" fill="#fff4cf" opacity=".9"/><path d="M459.0 196 C459.0 229.6 465.6 236.32 465.6 253.6 C459.0 261.28 459.0 292 470 292 C481.0 292 481.0 261.28 474.4 253.6 C474.4 236.32 481.0 229.6 481.0 196 Z" fill="#ffc95c" stroke="#4a1a14" stroke-width="5" paint-order="stroke"/><ellipse cx="466.92" cy="272.8" rx="2.2" ry="3.52" fill="#fff4cf" opacity=".9"/><path d="M1135.0 196 C1135.0 229.6 1141.6 236.32 1141.6 253.6 C1135.0 261.28 1135.0 292 1146 292 C1157.0 292 1157.0 261.28 1150.4 253.6 C1150.4 236.32 1157.0 229.6 1157.0 196 Z" fill="#ffc95c" stroke="#4a1a14" stroke-width="5" paint-order="stroke"/><ellipse cx="1142.92" cy="272.8" rx="2.2" ry="3.52" fill="#fff4cf" opacity=".9"/><g class=""><path d="M262 560 C268 470 220 400 196 330 C168 250 210 168 330 170 C520 174 760 290 980 250 C1140 222 1240 150 1252 -30" fill="none" stroke="#4a1a14" stroke-width="88.44" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="560" r="69.22" fill="#4a1a14"/><mask id="nm1" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000"><path d="M262 560 C268 470 220 400 196 330 C168 250 210 168 330 170 C520 174 760 290 980 250 C1140 222 1240 150 1252 -30" fill="none" stroke="#fff" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="560" r="58" fill="#fff"/></mask><g mask="url(#nm1)"><path d="M262 560 C268 470 220 400 196 330 C168 250 210 168 330 170 C520 174 760 290 980 250 C1140 222 1240 150 1252 -30" fill="none" stroke="#ef9a3c" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="560" r="58" fill="#ef9a3c"/><g transform="translate(-13.200000000000001 -10.560000000000002)"><path d="M262 560 C268 470 220 400 196 330 C168 250 210 168 330 170 C520 174 760 290 980 250 C1140 222 1240 150 1252 -30" fill="none" stroke="#ffc95c" stroke-width="66" stroke-linecap="round" stroke-linejoin="round"/><circle cx="262" cy="560" r="58" fill="#ffc95c"/></g><path d="M262 560 C268 470 220 400 196 330 C168 250 210 168 330 170 C520 174 760 290 980 250 C1140 222 1240 150 1252 -30" transform="translate(-17.16 -14.52)" pathLength="100" stroke-dasharray="0 9 46 200" fill="none" stroke="#fff4cf" stroke-width="13.200000000000001" stroke-linecap="round" opacity=".85"/></g><g transform="translate(262 560) rotate(8) scale(4.142857142857143)"><ellipse cx="-5.5" cy="-8.2" rx="3.6" ry="1.9" transform="rotate(-28 -5.5 -8.2)" fill="#fff4cf" opacity=".95"/><ellipse cx="-9" cy="3.4" rx="2.6" ry="1.5" fill="#ff8f7e" opacity=".8"/><ellipse cx="9" cy="3.4" rx="2.6" ry="1.5" fill="#ff8f7e" opacity=".8"/><g class="n-eyes"><ellipse cx="-5.2" cy="-1.2" rx="2.5" ry="3.3" fill="#2b1010"/><circle cx="-4.3" cy="-2.5" r="0.9" fill="#fff"/><ellipse cx="5.2" cy="-1.2" rx="2.5" ry="3.3" fill="#2b1010"/><circle cx="6.1000000000000005" cy="-2.5" r="0.9" fill="#fff"/></g><path d="M-8.2 -6.6 L-3.2 -8.4 M8.2 -6.6 L3.2 -8.4" stroke="#2b1010" stroke-width="1.4" stroke-linecap="round"/><path d="M-3.6 5.2 q.9 -1.3 1.8 0 t1.8 0 t1.8 0 t1.8 0" fill="none" stroke="#2b1010" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(178 520) rotate(-24) scale(3.2)"><path d="M0 -5 C2.5 -1.5 3.4 .6 3.4 2 A3.4 3.4 0 0 1 -3.4 2 C-3.4 .6 -2.5 -1.5 0 -5Z" fill="#8fd6ff" stroke="#2a5a7a" stroke-width=".9"/><ellipse cx="-1.1" cy="1.6" rx=".8" ry="1.2" fill="#fff" opacity=".8"/></g><g transform="translate(330 490) rotate(18) scale(2.4)"><path d="M0 -5 C2.5 -1.5 3.4 .6 3.4 2 A3.4 3.4 0 0 1 -3.4 2 C-3.4 .6 -2.5 -1.5 0 -5Z" fill="#8fd6ff" stroke="#2a5a7a" stroke-width=".9"/><ellipse cx="-1.1" cy="1.6" rx=".8" ry="1.2" fill="#fff" opacity=".8"/></g><g transform="translate(214 620) rotate(-10) scale(2)"><path d="M0 -5 C2.5 -1.5 3.4 .6 3.4 2 A3.4 3.4 0 0 1 -3.4 2 C-3.4 .6 -2.5 -1.5 0 -5Z" fill="#8fd6ff" stroke="#2a5a7a" stroke-width=".9"/><ellipse cx="-1.1" cy="1.6" rx=".8" ry="1.2" fill="#fff" opacity=".8"/></g></svg></div>
+<div class="press card">
+  <div class="kicker">Ignored for 6 minutes</div>
+  <h2>I'm draping. This is what draping looks like.</h2>
+  <div class="count"><div class="lab">Takeover<br>in</div><div class="big">3:58</div>
+    <div class="snz">snoozes left<div class="dots"><i></i><i></i></div></div></div>
+  <p>Both snoozes are gone. The colour is leaving your screen the way the feeling left your legs.</p>
+  <div class="bt"><button class="btn go">Start break now</button><button class="btn bad">Skip <small>costs your 6 day streak</small></button></div>
+</div>
+<div class="still">You can still type. It just feels weird. Both monitors are mine at <kbd>14:51</kbd></div>
+<div class="tag"><div class="lv">4</div><div><b>Pressure</b><span>The desktop drains, the edges glow, no snooze left</span></div></div>
+
+</body>
+</html>

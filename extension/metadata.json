@@ -1,0 +1,8 @@
+{
+  "uuid": "noodle@break-reminder",
+  "name": "Noodle",
+  "description": "A creature in your top bar whose posture copies your spine. He reminds you to stand up, and gets dramatic when you don't.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.noodle-break",
+  "version": 1
+}
