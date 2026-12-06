@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Noodle · mock desktop</title>
+<link rel="stylesheet" href="mock.css">
+<script type="module" src="mock.js"></script>
+</head>
+<body>
+<header id="controls">
+  <div class="group">
+    <b>Clock</b>
+    <span id="clock">--:--</span>
+    <button data-warp="20">+20 s</button>
+    <button data-warp="60">+1 min</button>
+    <button data-warp="300">+5 min</button>
+    <button data-warp="1200">+20 min</button>
+    <button id="to-due">to due</button>
+    <input id="warp-min" type="number" value="3" min="0" step="1" aria-label="minutes to warp"> <button id="warp">warp min</button>
+  </div>
+  <div class="group">
+    <b>Sensors</b>
+    <label><input type="checkbox" data-reason="mic"> mic</label>
+    <label><input type="checkbox" data-reason="camera"> camera</label>
+    <label><input type="checkbox" data-reason="share"> share</label>
+    <label><input type="checkbox" data-reason="video"> video</label>
+    <label><input type="checkbox" data-reason="dnd"> dnd</label>
+    <label>idle s <input id="idle" type="number" value="10" min="0" step="1"></label>
+  </div>
+  <div class="group">
+    <b>Session</b>
+    <button id="lock">lock</button>
+    <button id="unlock" disabled>unlock</button>
+    <button id="seed">seed a week</button>
+    <button id="reset">reset all</button>
+  </div>
+  <div class="group status" id="status"></div>
+</header>
+<main id="desk"></main>
+</body>
+</html>

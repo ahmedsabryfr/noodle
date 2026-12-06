@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Every Noodle window may call the app's own commands and send and hear events.",
+  "windows": ["*"],
+  "permissions": ["core:default"]
+}

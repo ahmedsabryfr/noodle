@@ -1,0 +1,31 @@
+/* The mock desktop: fake monitors, a fake taskbar and tray, and iframes standing in for windows. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0a0c; color: #ddd; font: 13px system-ui, sans-serif; }
+#controls { position: sticky; top: 0; z-index: 1000; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 12px; height: 100px; background: #1b1b1f; border-bottom: 1px solid #333; }
+#controls .group { display: flex; align-items: center; gap: 6px; }
+#controls button { padding: 3px 8px; }
+#controls input[type="number"] { width: 56px; }
+#clock { font: 600 14px ui-monospace, monospace; min-width: 150px; }
+.status { width: 100%; font: 12px ui-monospace, monospace; color: #9a9; white-space: nowrap; overflow: hidden; }
+
+#desk { position: relative; }
+.monitor { position: absolute; overflow: hidden; background: linear-gradient(160deg, #2c4a5e, #1f2f3d); outline: 1px solid #000; }
+.monitor .fake-app { position: absolute; left: 8%; top: 8%; width: 60%; height: 60%; background: #f3f1ec; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.4); color: #333; padding: 18px; font: 14px ui-monospace, monospace; }
+.monitor .fake-app::before { content: "a window with colours in it"; display: block; padding: 8px; border-radius: 6px; background: linear-gradient(90deg, #e33, #fb3, #3b5, #39f); color: #fff; }
+.monitor .name { position: absolute; left: 10px; top: 8px; color: rgba(255,255,255,.5); font-size: 12px; }
+.taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: #202020ee; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 14px; color: #eee; }
+#tray { width: 32px; height: 32px; border-radius: 6px; cursor: pointer; image-rendering: auto; }
+#tray:hover { background: #ffffff22; }
+#tray-tip { font-size: 12px; color: #ccc; max-width: 360px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tray-menu { position: absolute; z-index: 900; background: #2b2b2b; border: 1px solid #555; border-radius: 8px; padding: 4px; display: flex; flex-direction: column; min-width: 180px; }
+#tray-menu button { text-align: left; background: none; color: #eee; border: 0; padding: 6px 10px; border-radius: 4px; }
+#tray-menu button:hover { background: #444; }
+#desk.gray .monitor, #desk.gray iframe { filter: grayscale(1); }
+
+iframe.win { position: absolute; border: 0; background: transparent; color-scheme: dark; }
+iframe.win.through { pointer-events: none; }
+.frame { position: absolute; background: #222; border: 1px solid #555; border-radius: 8px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.6); z-index: 5; }
+.frame .bar { height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px 0 12px; background: #2d2d30; color: #ddd; }
+.frame .bar button { background: none; border: 0; color: #ddd; font-size: 16px; width: 30px; height: 26px; }
+.frame .bar button:hover { background: #c42b1c; }
+.frame iframe { display: block; border: 0; width: 100%; height: calc(100% - 30px); }

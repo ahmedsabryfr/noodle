@@ -1,0 +1,46 @@
+# Builds the Windows installer (NSIS, per-user, unsigned) and keeps it as a build artifact.
+name: Windows build
+
+on:
+  push:
+    branches: [main, master]
+    paths: [core/**, desktop/**, .github/workflows/windows.yml]
+  pull_request:
+    paths: [core/**, desktop/**, .github/workflows/windows.yml]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install the Tauri CLI
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+
+      # build.rs copies ../core into ui/core before the web files are embedded
+      - name: Build the installer
+        run: npx tauri build --bundles nsis
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noodle-windows-installer
+          path: desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error

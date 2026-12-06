@@ -1,0 +1,6 @@
+node_modules/
+# copied from ../core by src-tauri/build.rs on every build
+ui/core/
+.check-out/
+src-tauri/target/
+src-tauri/gen/
