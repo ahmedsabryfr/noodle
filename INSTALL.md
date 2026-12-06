@@ -5,7 +5,7 @@ This is the full guide for the GNOME version. The short version is in the [READM
 ## Before you start
 
 - **GNOME Shell 50.** Run `gnome-shell --version`. On any other version `install.sh` warns you, and GNOME will probably refuse to load the extension.
-- **Access to the repo.** While the repo is private, the new machine has to be signed in to GitHub. The easiest way is the GitHub CLI: install `gh`, then run `gh auth login` once.
+- **git, or curl and tar.** The repo is public, so you do not need a GitHub account.
 
 ## Step 1: get the code
 
@@ -14,7 +14,7 @@ Pick one.
 **With git.** Use this if you want updates with one command later.
 
 ```sh
-gh repo clone ahmedsabryfr/noodle ~/noodle
+git clone https://github.com/ahmedsabryfr/noodle.git ~/noodle
 cd ~/noodle
 ```
 
@@ -22,8 +22,7 @@ cd ~/noodle
 
 ```sh
 cd ~
-gh release download --repo ahmedsabryfr/noodle --pattern noodle-gnome.tar.gz
-tar -xzf noodle-gnome.tar.gz
+curl -L https://github.com/ahmedsabryfr/noodle/releases/latest/download/noodle-gnome.tar.gz | tar -xz
 cd noodle-gnome
 ```
 
@@ -97,7 +96,6 @@ This leaves your history in `~/.local/share/noodle-break`. Delete that folder to
 | Noodle is not in the top bar after enabling | Run `gnome-extensions info noodle@break-reminder`. If the state is `OUT OF DATE`, your GNOME Shell is not version 50. If it is `ERROR`, see the next row. |
 | The state is `ERROR` | Run `journalctl --user -b -g noodle` and open an issue with the output. |
 | The text looks plain or the wrong size | The fonts did not load. Run `fc-list \| grep -i fredoka`. If it prints nothing, run `./install.sh` again and log out and back in. |
-| `gh repo clone` fails with "not found" | The machine is not signed in. Run `gh auth login`. |
 | Settings do not open | Run `gnome-extensions prefs noodle@break-reminder` in a terminal and read the error. |
 
 ## Windows

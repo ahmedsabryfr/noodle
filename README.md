@@ -30,7 +30,7 @@ A break reminder with a character. Noodle lives in your top bar and his posture 
 You need GNOME Shell 50. Check with `gnome-shell --version`.
 
 ```sh
-git clone git@github.com:ahmedsabryfr/noodle.git
+git clone https://github.com/ahmedsabryfr/noodle.git
 cd noodle
 ./install.sh
 ```
