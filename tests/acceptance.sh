@@ -30,6 +30,9 @@ expect() {
 
 c overview hide; c idle 4000
 
+echo "0 first run: he says hello"
+c intro; shot 00-intro 1.5; c untoast
+
 echo "1 calm, minute 31"
 c warp 1860 60; c untoast
 expect "calm at minute 31" "s.mode==='work' && s.level===0 && s.minute===31 && Math.ceil(s.leftMs/60000)===19"
@@ -83,6 +86,7 @@ shot 10-owe-nudge
 echo "11 snooze"
 c snooze
 expect "snoozed, one left" "s.level===1 && s.snoozesLeft===1 && s.snoozedUntil>0"
+shot 11a-snooze-toast; c untoast
 c menu open; shot 11-snoozed 1.2; c menu close
 
 echo "12 a break you choose, and finishing it"
@@ -93,14 +97,40 @@ c warp 301
 expect "break taken, new cycle" "s.mode==='work' && s.level===0 && s.day.taken===4 && s.leftMs>49*60000"
 shot 13-taken-toast; c untoast
 
-echo "13 stats window"
-( export DBUS_SESSION_BUS_ADDRESS="$(cat "$T/bus")" WAYLAND_DISPLAY="$(cat "$T/display")" XDG_CONFIG_HOME="$T/config" XDG_DATA_HOME="$T/data" XDG_CACHE_HOME="$T/cache"
-  gsettings --schemadir "$T/data/gnome-shell/extensions/noodle@break-reminder/schemas" set org.gnome.shell.extensions.noodle-break prefs-page stats
-  gnome-extensions prefs noodle@break-reminder >/dev/null 2>&1 )
-shot 14-stats-window 4
+echo "13 an early break you change your mind about"
+c reset; c warp 600 60; c untoast; c break; c leave
+expect "cancelled, nothing logged" "s.mode==='work' && s.day.taken===4 && s.day.skipped===2"
+shot 15-cancelled-toast; c untoast
 
-echo
-errs=$(grep -c "JS ERROR\|cogl_framebuffer_set_viewport\|Couldn't parse" "$T/shell.log")
-echo "shell log: $errs error lines"; [ "$errs" -gt 0 ] && { grep "JS ERROR" -A6 "$T/shell.log" | head -40; fails=$((fails+1)); }
+echo "14 hold for a meeting, then done for today"
+c hold 30
+expect "held by hand" "s.holdLeftMs>29*60000 && !s.canHold"
+shot 16-hold-toast; c untoast
+c menu open; shot 17-popover-holding 1.2; c menu close
+c pause
+expect "paused" "s.paused===true && s.level===0 && !s.canPause"
+shot 18-paused-toast; c untoast
+c warp 3600 60
+expect "a paused hour fires nothing" "s.paused===true && s.level===0 && s.day.skipped===2"
+c menu open; shot 19-popover-paused 1.2; c menu close
+c resume
+expect "back on duty, fresh cycle" "s.paused===false && s.leftMs>49*60000"
+shot 20-resumed-toast; c untoast
+
+echo "15 settings and stats window"
+( export DBUS_SESSION_BUS_ADDRESS="$(cat "$T/bus")" WAYLAND_DISPLAY="$(cat "$T/display")" XDG_CONFIG_HOME="$T/config" XDG_DATA_HOME="$T/data" XDG_CACHE_HOME="$T/cache"
+  gsettings --schemadir "$T/data/gnome-shell/extensions/noodle@break-reminder/schemas" set org.gnome.shell.extensions.noodle-break prefs-page settings
+  gnome-extensions prefs noodle@break-reminder >/dev/null 2>&1 )
+shot 14-settings-window 4
+# the open window follows the page the top bar asks for
+c prefs stats
+shot 14-stats-window 2
+
+# Shut down first: some problems only show while the shell tears Noodle down.
 "$here/tests/ctl.sh" "$T" down >/dev/null 2>&1
+sleep 3
+echo
+# The visible-page warning comes from the shell's own prefs host (extensionPrefsDialog.js), not Noodle.
+errs=$(grep "JS ERROR\|Gjs-CRITICAL\|St-CRITICAL\|Gjs-WARNING\|cogl_framebuffer_set_viewport\|Couldn't parse" "$T/shell.log" | grep -vc "PreferencesWindow::visible-page")
+echo "shell log: $errs error lines"; [ "$errs" -gt 0 ] && { grep -E "JS ERROR|Gjs-CRITICAL|St-CRITICAL|Gjs-WARNING" -A6 "$T/shell.log" | grep -v "PreferencesWindow::visible-page" | head -60; fails=$((fails+1)); }
 echo "$fails failed"; [ "$fails" -eq 0 ]

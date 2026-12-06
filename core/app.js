@@ -6,6 +6,16 @@ import {dayKey, streak, summarize} from './stats.js';
 import {Store} from './store.js';
 
 const SAVE_EVERY_TICKS = 30;
+const DAY_ENDS_AT_HOUR = 4; // "done for today" lasts until this hour, so a late evening is still today
+
+// The next DAY_ENDS_AT_HOUR o'clock after `now`, in local time.
+export function endOfDay(now) {
+    const d = new Date(now);
+    d.setHours(DAY_ENDS_AT_HOUR, 0, 0, 0);
+    if (d.getTime() <= now)
+        d.setDate(d.getDate() + 1);
+    return d.getTime();
+}
 
 export class App {
     // storage: {read(name), write(name, data)}
@@ -127,6 +137,17 @@ export class App {
         this._do(now => this.engine.leaveBreak(now));
     }
 
+    // Stop counting for a while. minutes = null means until the end of the day.
+    pause(minutes = null) {
+        this._do(now => this.engine.pause(now, minutes ? now + minutes * 60000 : endOfDay(now)));
+        this.save();
+    }
+
+    resume() {
+        this._do(now => this.engine.resume(now));
+        this.save();
+    }
+
     water(delta = 1) {
         this._do(now => this.store.addWater(now, delta));
     }
@@ -144,7 +165,7 @@ export class App {
     day() {
         const now = this._clock();
         const e = this.engine;
-        const open = e.mode === 'work' ? {start: e.sitStart, now} : null;
+        const open = e.mode === 'work' && !e.pausedUntil ? {start: e.sitStart, now} : null;
         const day = summarize(this.store.day(now), open);
         day.waterGoal = this.waterGoal;
         day.streak = streak(this.store.days, dayKey(now));

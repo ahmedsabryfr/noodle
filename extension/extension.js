@@ -1,5 +1,5 @@
 // Noodle: a break reminder that lives in the top bar.
-// This file only wires things together. The rhythm is in lib/engine.js.
+// This file only wires things together. The rhythm is in core/engine.js.
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -14,6 +14,9 @@ import {Indicator} from './lib/indicator.js';
 import {Sensors} from './lib/sensors.js';
 import {FileStorage} from './lib/storage.js';
 import {Takeover} from './lib/takeover.js';
+
+const INTRO_DELAY_SEC = 3;  // let the bar settle before he says hello
+const INTRO_SEC = 14;
 
 const DBUS_PATH = '/org/gnome/Shell/Extensions/Noodle';
 const DBUS_XML = `<node>
@@ -57,14 +60,42 @@ export default class NoodleExtension extends Extension {
         });
 
         const app = this._app;
+        // Each action that changes the plan gets a one-liner back, so a click never goes unanswered.
         const actions = {
             startBreak: () => app.startBreak(),
-            snooze: () => app.snooze(),
+            snooze: () => {
+                const before = app.view().snoozesLeft;
+                app.snooze();
+                if (app.view().snoozesLeft < before)
+                    this._said('slump', Copy.said.snoozed(app.engine.cfg.snoozeMin));
+            },
             skip: () => app.skip(),
-            hold: minutes => app.hold(minutes),
-            releaseHold: () => app.releaseHold(),
+            hold: minutes => {
+                app.hold(minutes);
+                if (app.view().holdLeftMs > 0)
+                    this._said('held', Copy.said.held(minutes));
+            },
+            releaseHold: () => {
+                app.releaseHold();
+                this._said('upright', Copy.said.released);
+            },
+            pause: () => {
+                app.pause();
+                if (app.view().paused)
+                    this._said('puddle', Copy.said.paused, Copy.said.pausedBody);
+            },
+            resume: () => {
+                app.resume();
+                this._said('upright', Copy.said.resumed);
+            },
             leaveBreak: () => app.leaveBreak(),
-            water: () => app.water(),
+            water: () => {
+                const before = app.day().water;
+                app.water();
+                const day = app.day();
+                if (before < day.waterGoal && day.water >= day.waterGoal && app.view().mode === 'work')
+                    this._cards?.toast('stretch', Copy.said.waterGoal(day.water), null, 5, this._indicator);
+            },
             sound: name => this._sound(name),
             openStats: () => this._openPrefs('stats'),
             openSettings: () => this._openPrefs('settings'),
@@ -72,6 +103,11 @@ export default class NoodleExtension extends Extension {
         this._actions = actions;
         this._cards = new Cards(this._assets, actions);
         this._indicator = new Indicator(this._assets, actions);
+        // The shell can tear the panel down before disable() runs (at shutdown). A tick after
+        // that must not touch the dead indicator, so forget it the moment it goes.
+        this._indicator.connect('destroy', () => {
+            this._indicator = null;
+        });
         Main.panel.addToStatusArea(this.uuid, this._indicator, 0, 'right');
 
         app.connect((name, data) => this._onApp(name, data));
@@ -85,6 +121,29 @@ export default class NoodleExtension extends Extension {
             this._app.tick();
             return GLib.SOURCE_CONTINUE;
         });
+
+        // First run: he says hello once, pointing at himself.
+        this._introId = 0;
+        if (!this._settings.get_boolean('intro-shown')) {
+            this._introId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, INTRO_DELAY_SEC, () => {
+                this._introId = 0;
+                this._intro();
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+    }
+
+    _intro() {
+        if (this._app.view().mode !== 'work')
+            return;
+        this._settings.set_boolean('intro-shown', true);
+        this._cards.toast('upright', Copy.intro.title, Copy.fill(Copy.intro.body, this._app.engine.cfg), INTRO_SEC, this._indicator);
+    }
+
+    // A short line after an action. Off with the feedback-toasts setting.
+    _said(pose, title, body = null) {
+        if (this._settings.get_boolean('feedback-toasts'))
+            this._cards?.toast(pose, title, body, 4, this._indicator);
     }
 
     disable() {
@@ -93,14 +152,19 @@ export default class NoodleExtension extends Extension {
         this._app.stop();
         GLib.source_remove(this._tickId);
         this._tickId = 0;
+        if (this._introId)
+            GLib.source_remove(this._introId);
+        this._introId = 0;
         this._dbus.unexport();
         this._dbus = null;
         this._settings.disconnect(this._settingsId);
         this._takeover?.destroy();
         this._takeover = null;
+        this._fadingTakeover?.destroy();
+        this._fadingTakeover = null;
         this._cards.destroy();
         this._cards = null;
-        this._indicator.destroy();
+        this._indicator?.destroy();
         this._indicator = null;
         this._sensors.destroy();
         this._sensors = null;
@@ -136,39 +200,53 @@ export default class NoodleExtension extends Extension {
             break;
         case 'eye':
             this._cards?.eye(data.seconds, this._indicator);
+            this._indicator?.eye(data.seconds, this._app.view().now);
             break;
         case 'posture':
             this._indicator?.wiggle();
             break;
         case 'break-start': {
             this._cards.hide();
+            this._cards.clearToast(); // an eye break toast has no business on top of the break
             const ctx = {...data, cfg: this._app.engine.cfg};
             this._takeover?.destroy();
             this._takeover = new Takeover(this._assets, this._actions, ctx, this._app.view(), this._app.day());
             if (data.forced)
-                this._sound('complete');
+                this._sound('dialog-warning'); // 'complete' is saved for the end of the break
             break;
         }
         case 'fold':
-            this._takeover?.destroy();
-            this._takeover = null;
+            this._closeTakeover();
             break;
         case 'break-end': {
             const seed = this._app.view().now / 1000;
-            this._takeover?.destroy();
-            this._takeover = null;
+            this._closeTakeover();
             this._cards.hide();
             this._cards.nextRound();
-            if (data.result === 'taken')
+            if (data.result === 'taken') {
                 this._cards.toast('stretch', Copy.pick(Copy.ended.taken, seed), null, 5, this._indicator);
-            else if (data.result === 'skipped')
+                this._sound('complete'); // you are standing somewhere else: tell your ears it is over
+            } else if (data.result === 'skipped') {
                 this._cards.toast('puddle', Copy.pick(Copy.ended.skipped, seed), null, 5, this._indicator);
+            } else if (data.result === 'cancelled') {
+                this._cards.toast('upright', Copy.pick(Copy.ended.cancelled, seed), null, 4, this._indicator);
+            }
             break;
         }
         case 'welcome-back':
             this._cards?.toast('stretch', Copy.ended.away[0], null, 5, this._indicator);
             break;
         }
+    }
+
+    // Fades the break screen out. Kept until it is gone so disable() can still destroy it.
+    _closeTakeover() {
+        if (!this._takeover)
+            return;
+        this._fadingTakeover?.destroy();
+        this._fadingTakeover = this._takeover;
+        this._takeover = null;
+        this._fadingTakeover.close();
     }
 
     _sound(name) {
@@ -178,7 +256,15 @@ export default class NoodleExtension extends Extension {
 
     _openPrefs(page) {
         this._settings.set_string('prefs-page', page);
-        this.openPreferences();
+        // Already open: raise it (prefs.js follows prefs-page). Asking the host again leaves a
+        // D-Bus call hanging that rejects, uncaught, when the shell stops.
+        const open = global.display.list_all_windows().find(w =>
+            w.get_title() === this.metadata.name &&
+            [w.get_gtk_application_id(), w.get_wm_class()].includes('org.gnome.Shell.Extensions'));
+        if (open)
+            Main.activateWindow(open);
+        else
+            this.openPreferences();
     }
 
     // ---- D-Bus: `gdbus call --session -d org.gnome.Shell -o /org/gnome/Shell/Extensions/Noodle -m org.gnome.Shell.Extensions.Noodle.Status`
@@ -249,7 +335,22 @@ export default class NoodleExtension extends Extension {
             this._cards.eye(this._app.engine.cfg.eyeSec, this._indicator);
             break;
         case 'untoast':
-            this._cards._clearToast();
+            this._cards.clearToast();
+            break;
+        case 'intro':
+            this._intro();
+            break;
+        case 'pause':
+            this._actions.pause();
+            break;
+        case 'resume':
+            this._actions.resume();
+            break;
+        case 'hold':
+            this._actions.hold(Number(args[0] ?? 30));
+            break;
+        case 'prefs':
+            this._openPrefs(args[0] ?? 'settings');
             break;
         case 'posture':
             this._indicator.wiggle();

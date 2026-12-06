@@ -19,6 +19,7 @@ dbus-run-session -- bash -c "
   gsettings set org.gnome.desktop.interface color-scheme prefer-dark
   gsettings --schemadir '$schemas' set org.gnome.shell.extensions.noodle-break debug true
   gsettings --schemadir '$schemas' set org.gnome.shell.extensions.noodle-break sounds false
+  gsettings --schemadir '$schemas' set org.gnome.shell.extensions.noodle-break intro-shown true
   echo \"\$DBUS_SESSION_BUS_ADDRESS\" > '$T/bus'
   exec gnome-shell --headless --no-x11 --wayland-display $display \
        --virtual-monitor 1920x1080 --virtual-monitor 1200x1920

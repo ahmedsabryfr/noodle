@@ -1,4 +1,4 @@
-import {App} from '../core/app.js';
+import {App, endOfDay} from '../core/app.js';
 import {done, eq, ok, test} from './harness.js';
 
 const MIN = 60000, T0 = 1_000_000_000_000;
@@ -85,6 +85,23 @@ test('reset starts a fresh cycle and keeps the config', () => {
     r.run(31);
     r.app.reset();
     eq([r.app.view().minute, r.app.view().cfg.moveEveryMin], [0, 30]);
+});
+
+test('done for today lasts until 4 in the morning and is saved at once', () => {
+    const day = new Date(2026, 2, 10, 15, 30).getTime();
+    eq(new Date(endOfDay(day)).getDate(), 11, 'next day');
+    eq(new Date(endOfDay(day)).getHours(), 4);
+    const late = new Date(2026, 2, 11, 1, 0).getTime();
+    eq([new Date(endOfDay(late)).getDate(), new Date(endOfDay(late)).getHours()], [11, 4], 'after midnight it is still tonight');
+    const r = rig({eyeEnabled: false, postureEnabled: false}, {}, day);
+    r.run(20);
+    r.app.pause();
+    ok(r.app.view().paused, 'paused');
+    ok(JSON.parse(r.files.state).pausedUntil === endOfDay(r.now), 'saved');
+    r.run(30);
+    eq(r.app.day().longestSitMs, 20 * MIN, 'paused time is not sitting');
+    r.app.resume();
+    eq(r.app.view().paused, false);
 });
 
 done();

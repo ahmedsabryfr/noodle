@@ -12,7 +12,8 @@ The core is plain JavaScript modules with no dependencies and no imports from an
 | `engine.js` | The break rhythm as a state machine: work, heads-up, nudge, nag, pressure, takeover, break. |
 | `store.js` | The log of each day and the saved timer state. |
 | `stats.js` | Turns a day's log into numbers: breaks taken, longest sit, streak. |
-| `copy.js` | Every line Noodle says. |
+| `copy.js` | Every line Noodle says, including the small print on the cards (`cards`), the one-liners after an action (`said`) and the first hello (`intro`). |
+| `look.js` | What the bar shows for a view: pose, mood, minutes left, and the popover's headline. The Windows app and the GNOME indicator both use it. |
 | `assets/` | Noodle's poses as SVG. `tools/make_assets.py` writes them. |
 | `fonts/` | Fredoka and Nunito, both under the OFL. |
 
@@ -65,16 +66,18 @@ app.stop();
 | `break-start` | `{forced, early, owed, lateMin}` | Open the full-screen break. |
 | `fold` | none | A call started during a forced break. Close the break screen, the break is owed for later. |
 | `break-end` | `{result}` | `taken`, `skipped` or `cancelled`. Close the break screen. |
-| `welcome-back` | none | The user came back from an absence long enough to count as a break. |
+| `welcome-back` | none | The user came back from an absence long enough to count as a break. Also fires from `start()` when the saved state shows a lock or shutdown of 5 minutes or more. |
 | `log` | the log entry | Already saved by the core. You can ignore it. |
 
 ## Actions
 
-`startBreak()`, `snooze()`, `skip()`, `hold(minutes)`, `releaseHold()`, `leaveBreak()`, `water(delta = 1)`. Each one fires `update` when it is done. `view().canSnooze` and `view().canHold` say whether the buttons should be live.
+`startBreak()`, `snooze()`, `skip()`, `hold(minutes)`, `releaseHold()`, `leaveBreak()`, `water(delta = 1)`, `pause(minutes = null)`, `resume()`. Each one fires `update` when it is done. `view().canSnooze`, `view().canHold` and `view().canPause` say whether the buttons should be live.
+
+`pause()` with no argument is "done for today": nothing counts or fires until 4 in the morning (`endOfDay()` in `app.js`), then a fresh cycle starts. The sitting so far is logged and nothing is owed. `resume()` ends it early, and starting a break ends it too. A pause survives a lock or restart. While paused, `view().paused` is true and `view().pausedUntil` says until when; `look.js` shows the held pose with the text `off`.
 
 ## What to draw
 
-`app.view()` is the timer right now: `mode`, `level`, `leftMs`, `overdueMs`, `held`, `quietReasons`, `snoozesLeft`, `progress` and the rest. The full list is `view()` at the bottom of `engine.js`.
+`app.view()` is the timer right now: `mode`, `level`, `leftMs`, `overdueMs`, `held`, `quietReasons`, `snoozesLeft`, `progress`, `paused`, `pausedUntil`, `canPause` and the rest. The full list is `view()` at the bottom of `engine.js`.
 
 `app.day()` is today's numbers: `taken`, `skipped`, `water`, `waterGoal`, `streak` and more from `summarize()` in `stats.js`.
 
@@ -97,4 +100,5 @@ The core tests need only gjs, no desktop.
 gjs -m tests/engine.test.js
 gjs -m tests/stats.test.js
 gjs -m tests/app.test.js
+gjs -m tests/look.test.js
 ```

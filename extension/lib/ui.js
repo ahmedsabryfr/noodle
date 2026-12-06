@@ -46,11 +46,5 @@ export function spacer() {
     return new St.Widget({x_expand: true});
 }
 
-export function mmss(ms) {
-    const s = Math.max(0, Math.ceil(ms / 1000));
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-export function ceilMin(ms) {
-    return Math.max(0, Math.ceil(ms / 60000));
-}
+// One copy of the time formats, shared with every other platform.
+export {ceilMin, mmss} from '../core/look.js';

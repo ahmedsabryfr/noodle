@@ -30,6 +30,11 @@ export class Noodle {
         return St.Settings.get().enable_animations;
     }
 
+    // Width in pixels for the current pose, known without asking the theme (which needs a stage).
+    get width() {
+        return Math.round(this._height * (RATIO[this.pose] ?? 1));
+    }
+
     _style(name) {
         const w = Math.round(this._height * (RATIO[name] ?? 1));
         return `background-image: url("${this._dir}/${name}.svg"); background-size: contain; width: ${w}px; height: ${this._height}px;`;

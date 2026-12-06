@@ -277,4 +277,68 @@ test('view: minutes, progress and the takeover countdown', () => {
     ok(v.takeoverInMs > 11 * MIN && v.takeoverInMs < 13 * MIN, 'takeover in about 12 minutes');
 });
 
+test('a long lock says welcome back, a short one does not', () => {
+    const r = rig().run(30);
+    const saved = r.e.serialize(r.now);
+    const seen = [];
+    const e2 = new Engine({}, r.now + 10 * MIN);
+    e2.connect(name => seen.push(name));
+    e2.restore(saved, r.now + 10 * MIN);
+    ok(seen.includes('welcome-back'), 'welcome back after 10 minutes');
+    const seen2 = [];
+    const e3 = new Engine({}, r.now + 2 * MIN);
+    e3.connect(name => seen2.push(name));
+    e3.restore(saved, r.now + 2 * MIN);
+    ok(!seen2.includes('welcome-back'), 'quiet after 2 minutes');
+});
+
+test('a pause stops everything, logs the sitting so far, and starts fresh when it ends', () => {
+    const r = rig().run(30);
+    ok(r.e.pause(r.now, r.now + 120 * MIN), 'paused');
+    eq(r.logs('sit').length, 1, 'sitting logged');
+    const before = r.events.length;
+    r.idle = 0;
+    r.run(100);
+    eq(r.events.filter((e, i) => i >= before && e.name !== 'level').length, 0, 'nothing fires while paused');
+    const v = r.e.view(r.now);
+    eq([v.paused, v.level, v.canPause, v.canHold], [true, Level.CALM, false, true]);
+    r.run(21);
+    eq(r.e.view(r.now).paused, false, 'pause ran out');
+    ok(r.e.view(r.now).leftMs > 48 * MIN, 'fresh cycle');
+    eq(r.logs('move').length, 0, 'nothing owed, nothing skipped');
+});
+
+test('resume ends a pause early with a fresh cycle', () => {
+    const r = rig().run(52);
+    eq(r.e.level, Level.NUDGE);
+    r.e.pause(r.now, r.now + 600 * MIN);
+    eq(r.e.level, Level.CALM, 'the ladder stops');
+    r.run(10);
+    ok(r.e.resume(r.now));
+    ok(Math.abs(r.e.view(r.now).leftMs - 50 * MIN) < 2000);
+    ok(!r.e.resume(r.now), 'nothing to resume');
+});
+
+test('a pause survives a lock, and an expired pause owes nothing', () => {
+    const r = rig().run(10);
+    r.e.pause(r.now, r.now + 60 * MIN);
+    const saved = r.e.serialize(r.now);
+    const logs = [];
+    const e2 = new Engine({}, r.now + 20 * MIN);
+    e2.connect((name, d) => logs.push({name, ...d}));
+    e2.restore(saved, r.now + 20 * MIN);
+    ok(e2.view(r.now + 20 * MIN).paused, 'still paused after a 20 minute lock');
+    eq(logs.length, 0, 'no away break logged');
+    const e3 = new Engine({}, r.now + 90 * MIN);
+    e3.connect((name, d) => logs.push({name, ...d}));
+    e3.restore(saved, r.now + 90 * MIN);
+    eq([e3.view(r.now + 90 * MIN).paused, logs.length], [false, 0]);
+});
+
+test('no pause during a break', () => {
+    const r = rig().run(5);
+    r.e.startBreak(r.now);
+    ok(!r.e.pause(r.now, r.now + MIN));
+});
+
 done();

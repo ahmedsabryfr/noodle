@@ -23,8 +23,10 @@
     <key name="pause-on-dnd" type="b"><default>true</default><summary>Hold breaks under Do Not Disturb</summary></key>
 
     <key name="water-goal" type="i"><default>8</default><range min="1" max="20"/><summary>Glasses of water per day</summary></key>
-    <key name="sounds" type="b"><default>true</default><summary>Play a sound with the nag and the takeover</summary></key>
-    <key name="prefs-page" type="s"><default>'settings'</default><summary>Page the preferences window opens on</summary></key>
+    <key name="sounds" type="b"><default>true</default><summary>Play a sound with the nag, the takeover and the end of a break</summary></key>
+    <key name="feedback-toasts" type="b"><default>true</default><summary>Short confirmations after snooze, hold and pause</summary></key>
+    <key name="intro-shown" type="b"><default>false</default><summary>Noodle has introduced himself</summary></key>
+    <key name="prefs-page" type="s"><default>'settings'</default><summary>Page the preferences window opens on; the window clears it once shown</summary></key>
     <key name="debug" type="b"><default>false</default><summary>Allow the test hooks on D-Bus</summary></key>
   </schema>
 </schemalist>

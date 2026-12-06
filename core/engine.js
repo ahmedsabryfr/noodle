@@ -58,6 +58,7 @@ export class Engine {
         this.sitStart = now;
         this.brk = null;
         this.manualHoldUntil = 0;
+        this.pausedUntil = 0;
         this.quietSince = null;
         this.quietReasons = [];
         this.awaySince = null;
@@ -87,7 +88,7 @@ export class Engine {
     serialize(now) {
         const s = {savedAt: now};
         for (const k of ['mode', 'sitStart', 'workStart', 'snoozes', 'snoozeUntil', 'ladderAt', 'held', 'heldSince',
-            'debt', 'graceUntil', 'fired', 'manualHoldUsed', 'manualHoldUntil', 'brk'])
+            'debt', 'graceUntil', 'fired', 'manualHoldUsed', 'manualHoldUntil', 'brk', 'pausedUntil'])
             s[k] = this[k];
         return s;
     }
@@ -98,11 +99,20 @@ export class Engine {
         const gap = now - s?.savedAt;
         if (!(gap >= 0) || gap >= 12 * 60 * MIN)
             return; // a new day or a broken file: start fresh
-        if (gap >= this.cfg.awayBreakMin * MIN) {
+        // A pause outlives a lock: "done for today" should still be done after lunch.
+        const paused = s.pausedUntil > now;
+        if (gap >= this.cfg.awayBreakMin * MIN || (s.pausedUntil && !paused)) {
+            if (paused) {
+                this.pausedUntil = s.pausedUntil;
+                return;
+            }
+            if (s.pausedUntil)
+                return; // the pause ran out while we were gone: nothing was sat, nothing is owed
             // The screen was locked long enough to count as a break.
             const wasDue = s.mode === 'break' || s.savedAt >= s.workStart + this.cfg.moveEveryMin * MIN;
             this._emit('log', {type: 'sit', start: s.sitStart, end: s.savedAt});
             this._emit('log', {type: 'move', t: now, result: 'away', counted: wasDue, snoozes: s.snoozes ?? 0});
+            this._emit('welcome-back');
             return;
         }
         for (const k of Object.keys(s)) {
@@ -110,6 +120,7 @@ export class Engine {
                 this[k] = s[k];
         }
         this.fired = this.fired ?? {};
+        this.pausedUntil = this.pausedUntil ?? 0;
         this.lastTick = now;
     }
 
@@ -125,6 +136,16 @@ export class Engine {
 
     tick(now, {quietReasons = [], idleMs = 0} = {}) {
         const c = this.cfg;
+
+        // Paused: nothing counts, nothing fires. When the pause runs out, a fresh cycle starts.
+        if (this.pausedUntil) {
+            this.lastTick = now;
+            this.quietReasons = [];
+            this.quietSince = null;
+            if (now < this.pausedUntil)
+                return;
+            this.resume(now);
+        }
 
         // A jump in time means the machine was suspended. Same rule as a locked screen.
         if (now - this.lastTick >= c.awayBreakMin * MIN && this.mode === 'work') {
@@ -263,6 +284,7 @@ export class Engine {
     startBreak(now, forced = false) {
         if (this.mode === 'break')
             return;
+        this.resume(now); // a break wins over a pause, or the paused tick would never end it
         const lateMs = Math.max(0, now - this.dueAt);
         this.mode = 'break';
         this.brk = {start: now, end: now + this.cfg.moveMin * MIN, forced, lateMs, early: now < this.dueAt};
@@ -350,6 +372,32 @@ export class Engine {
         this.manualHoldUntil = 0;
     }
 
+    // Stop counting until `until`: the end of the working day, a long meeting off the desk.
+    // The sitting so far is logged, and nothing is owed when it ends.
+    canPause() {
+        return this.mode === 'work' && !this.pausedUntil;
+    }
+
+    pause(now, until) {
+        if (!this.canPause() || !(until > now))
+            return false;
+        this._emit('log', {type: 'sit', start: this.sitStart, end: now});
+        this.pausedUntil = until;
+        this.awaySince = null;
+        this.manualHoldUntil = 0;
+        this._resetCycle(now);
+        return true;
+    }
+
+    resume(now) {
+        if (!this.pausedUntil)
+            return false;
+        this.pausedUntil = 0;
+        this.sitStart = now;
+        this._resetCycle(now);
+        return true;
+    }
+
     // ---- a read-only picture of the state, for the UI
 
     view(now) {
@@ -371,6 +419,9 @@ export class Engine {
             sitMs: now - this.sitStart,
             cycleMin: c.moveEveryMin + c.moveMin,
             ceiling: this.quietSince !== null && now - this.quietSince >= c.holdCeilingMin * MIN,
+            paused: this.pausedUntil > 0,
+            pausedUntil: this.pausedUntil,
+            canPause: this.canPause(),
         };
         if (this.mode === 'break') {
             v.breakLeftMs = Math.max(0, this.brk.end - now);

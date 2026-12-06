@@ -113,7 +113,7 @@ export class Takeover {
         side.add_child(water);
         side.add_child(label(Copy.water[1], 'noodle-dim'));
 
-        // the way out
+        // the way out. Esc held down, or the key itself pressed and held with a mouse or a finger.
         const esc = hbox('noodle-esc');
         const key = vbox('noodle-keycap', {y_align: Clutter.ActorAlign.CENTER});
         key.add_child(label('Esc', 'noodle-keycap-text', {x_align: Clutter.ActorAlign.CENTER}));
@@ -123,9 +123,17 @@ export class Takeover {
         this._escFill.scale_x = 0;
         track.add_child(this._escFill);
         key.add_child(track);
-        esc.add_child(key);
-        this._escText = text('', 'noodle-esc-text', {y_align: Clutter.ActorAlign.CENTER});
-        esc.add_child(this._escText);
+        const keyBtn = new St.Button({
+            style_class: 'noodle-keycap-btn', child: key, reactive: true, can_focus: false, track_hover: true,
+            y_align: Clutter.ActorAlign.CENTER, accessible_name: 'Press and hold to leave the break',
+        });
+        keyBtn.connect('notify::pressed', b => b.pressed ? this._startEsc() : this._cancelEsc());
+        esc.add_child(keyBtn);
+        const escCol = vbox('noodle-esc-col', {y_align: Clutter.ActorAlign.CENTER});
+        this._escText = text('', 'noodle-esc-text');
+        escCol.add_child(this._escText);
+        escCol.add_child(label(T.escMouse, 'noodle-dim'));
+        esc.add_child(escCol);
         side.add_child(esc);
         clockRow.add_child(side);
         col.add_child(clockRow);
@@ -252,16 +260,10 @@ export class Takeover {
     _onKey(event, pressed) {
         const sym = event.get_key_symbol();
         if (sym === Clutter.KEY_Escape) {
-            if (pressed && !this._escId) {
-                this._escFill.ease({scale_x: 1, duration: ESC_HOLD_MS, mode: Clutter.AnimationMode.LINEAR});
-                this._escId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ESC_HOLD_MS, () => {
-                    this._escId = 0;
-                    this._actions.leaveBreak();
-                    return GLib.SOURCE_REMOVE;
-                });
-            } else if (!pressed) {
+            if (pressed)
+                this._startEsc();
+            else
                 this._cancelEsc();
-            }
             return Clutter.EVENT_STOP;
         }
         const modifier = sym >= Clutter.KEY_Shift_L && sym <= Clutter.KEY_Hyper_R;
@@ -275,6 +277,17 @@ export class Takeover {
         return Clutter.EVENT_STOP;
     }
 
+    _startEsc() {
+        if (this._escId || this._closing)
+            return;
+        this._escFill.ease({scale_x: 1, duration: ESC_HOLD_MS, mode: Clutter.AnimationMode.LINEAR});
+        this._escId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ESC_HOLD_MS, () => {
+            this._escId = 0;
+            this._actions.leaveBreak();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     _cancelEsc() {
         if (this._escId) {
             GLib.source_remove(this._escId);
@@ -284,12 +297,38 @@ export class Takeover {
         this._escFill.scale_x = 0;
     }
 
-    destroy() {
+    // The break is over: give the keyboard back at once, then fade out instead of vanishing.
+    close() {
+        if (this._closing || this._destroyed)
+            return;
+        this._closing = true;
         this._cancelEsc();
+        this._ungrab();
+        if (!St.Settings.get().enable_animations) {
+            this.destroy();
+            return;
+        }
+        this.root.reactive = false;
+        this.root.remove_all_transitions();
+        this.root.ease({
+            opacity: 0, duration: 350, mode: Clutter.AnimationMode.EASE_IN_QUAD,
+            onStopped: () => this.destroy(),
+        });
+    }
+
+    _ungrab() {
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;
         }
+    }
+
+    destroy() {
+        if (this._destroyed)
+            return;
+        this._destroyed = true;
+        this._cancelEsc();
+        this._ungrab();
         for (const n of this._noodles)
             n.destroy();
         this._noodles = [];

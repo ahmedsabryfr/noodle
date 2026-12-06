@@ -1,4 +1,5 @@
 // Noodle in the top bar, and the popover that hangs from him.
+// What he shows for a given moment comes from core/look.js, so every desktop draws the same Noodle.
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
@@ -7,38 +8,12 @@ import St from 'gi://St';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-import {Level} from '../core/engine.js';
 import {Noodle} from './noodle.js';
-import {quipFor, REASON_LABEL} from '../core/copy.js';
-import {button, ceilMin, hbox, label, mmss, spacer, text, vbox} from './ui.js';
+import {quipFor} from '../core/copy.js';
+import {barState, headline} from '../core/look.js';
+import {button, ceilMin, hbox, label, spacer, text, vbox} from './ui.js';
 
-const STATES = ['fresh', 'warn', 'due', 'late', 'held', 'brk'];
-
-// What the bar shows for a given engine view: which Noodle, which words, which colours.
-export function barState(v) {
-    if (v.mode === 'break')
-        return {cls: 'brk', pose: 'stretch', text: mmss(v.breakLeftMs), quip: 'brk'};
-    if (v.heldDue)
-        return {cls: 'held', pose: 'held', text: 'held', quip: 'held'};
-    if (v.level >= Level.NAG)
-        return {cls: 'late', pose: 'knot', text: `+${Math.max(1, Math.floor(v.overdueMs / 60000))}m`, quip: 'late'};
-    if (v.level === Level.NUDGE)
-        return {cls: 'due', pose: 'question', text: 'now', quip: 'due'};
-    if (v.snoozedUntil)
-        return {cls: 'warn', pose: 'slump', text: `zz ${ceilMin(v.snoozedUntil - v.now)}m`, quip: 'snoozed'};
-    if (v.leftMs <= 0)
-        return {cls: 'due', pose: 'question', text: 'now', quip: 'due'};
-    const mins = `${ceilMin(v.leftMs)}m`;
-    if (v.held)
-        return {cls: 'held', pose: 'held', text: mins, quip: 'held'};
-    if (v.level === Level.HEADSUP)
-        return {cls: 'warn', pose: 'slump', text: mins, quip: 'headsUp'};
-    if (v.workFraction < 0.45)
-        return {cls: 'fresh', pose: 'upright', text: mins, quip: 'fresh'};
-    if (v.workFraction < 0.8)
-        return {cls: 'fresh', pose: 'lean', text: mins, quip: 'lean'};
-    return {cls: 'fresh', pose: 'slump', text: mins, quip: 'slump'};
-}
+const STATES = ['fresh', 'warn', 'due', 'late', 'held', 'brk', 'eye'];
 
 export const Indicator = GObject.registerClass(
 class NoodleIndicator extends PanelMenu.Button {
@@ -47,6 +22,7 @@ class NoodleIndicator extends PanelMenu.Button {
         this._assets = assetsDir;
         this._actions = actions;
         this._cls = null;
+        this._eyeUntil = 0;
 
         this._box = hbox('noodle-ind');
         this._mini = new Noodle(assetsDir, 'mini-upright', 26, {blink: false, breathe: false});
@@ -61,6 +37,11 @@ class NoodleIndicator extends PanelMenu.Button {
             if (open && this._last)
                 this._fillPopover(this._last.v, this._last.day);
         });
+    }
+
+    // The eye break counts down in the bar too, so the toast can be left alone.
+    eye(seconds, now) {
+        this._eyeUntil = now + seconds * 1000;
     }
 
     wiggle() {
@@ -80,11 +61,19 @@ class NoodleIndicator extends PanelMenu.Button {
     update(v, day) {
         this._last = {v, day};
         const s = barState(v);
+        const eyeLeft = v.mode === 'work' && !v.paused && s.cls === 'fresh' && this._eyeUntil > v.now
+            ? Math.ceil((this._eyeUntil - v.now) / 1000) : 0;
         if (!this._wiggling)
             this._mini.setPose(`mini-${s.pose}`);
-        this._text.text = s.text;
+        this._text.text = eyeLeft ? `eyes ${eyeLeft}` : s.text;
 
-        const cls = v.ceiling ? 'warn' : s.cls;
+        // What a screen reader says for the button: the popover headline, in words.
+        const h = headline(v);
+        const spoken = `Noodle. ${h.title.replace('\n', ' ')}. ${h.kicker.toLowerCase()}`;
+        if (spoken !== this.accessible_name)
+            this.accessible_name = spoken;
+
+        const cls = eyeLeft ? 'eye' : v.ceiling ? 'warn' : s.cls;
         if (cls !== this._cls) {
             for (const c of STATES)
                 this._box.remove_style_class_name(`noodle-ind-${c}`);
@@ -125,35 +114,39 @@ class NoodleIndicator extends PanelMenu.Button {
         root.add_child(head);
 
         // the cycle
+        this._cycle = vbox('noodle-cycle-box');
         this._bar = new St.DrawingArea({style_class: 'noodle-cycle', x_expand: true});
         this._bar.connect('repaint', a => this._paintCycle(a));
-        root.add_child(this._bar);
-        this._barLabels = hbox('noodle-cycle-labels');
+        this._cycle.add_child(this._bar);
+        const labels = hbox('noodle-cycle-labels');
         this._barLeft = label('', 'noodle-dim');
         this._barRight = label('', 'noodle-dim');
-        this._barLabels.add_child(this._barLeft);
-        this._barLabels.add_child(spacer());
-        this._barLabels.add_child(this._barRight);
-        root.add_child(this._barLabels);
+        labels.add_child(this._barLeft);
+        labels.add_child(spacer());
+        labels.add_child(this._barRight);
+        this._cycle.add_child(labels);
+        root.add_child(this._cycle);
 
-        // today
+        // today. Every tile has the same two rows, so the captions line up.
         const tiles = hbox('noodle-tiles');
         const tile = (caption, extra = null) => {
             const t = vbox('noodle-tile', {x_expand: true});
+            const top = hbox('noodle-tile-top');
             const big = label('', 'noodle-tile-big');
-            t.add_child(big);
-            const row = hbox();
-            row.add_child(label(caption, 'noodle-tile-cap'));
+            top.add_child(big);
             if (extra) {
-                row.add_child(spacer());
-                row.add_child(extra);
+                top.add_child(spacer());
+                top.add_child(extra);
             }
-            t.add_child(row);
+            t.add_child(top);
+            t.add_child(label(caption, 'noodle-tile-cap'));
             tiles.add_child(t);
             return big;
         };
         this._tMoves = tile('move breaks');
-        this._tWater = tile('glasses', button('+1', 'noodle-chip-btn', () => this._actions.water()));
+        const plus = button('+1', 'noodle-chip-btn noodle-chip-small', () => this._actions.water(), {y_align: Clutter.ActorAlign.CENTER});
+        plus.accessible_name = 'I drank a glass of water';
+        this._tWater = tile('glasses', plus);
         this._tStreak = tile('streak');
         root.add_child(tiles);
 
@@ -172,24 +165,32 @@ class NoodleIndicator extends PanelMenu.Button {
             const hint = label('', 'noodle-dim');
             box.add_child(hint);
             const b = button(box, 'noodle-row', cb, {x_expand: true});
+            b.accessible_name = title;
             rows.add_child(b);
             return {b, t, hint, box};
         };
         this._rSnooze = row('alarm-symbolic', 'Snooze', () => this._act('snooze'));
         this._rSkip = row('media-skip-forward-symbolic', 'Skip this one', () => this._act('skip'));
 
-        this._rHold = hbox('noodle-row noodle-row-box');
+        this._rHold = hbox('noodle-row noodle-row-box noodle-row-static');
         this._rHold.add_child(new St.Icon({icon_name: 'audio-headphones-symbolic', style_class: 'noodle-row-icon'}));
         this._holdTitle = label("Hold, I'm in a meeting", 'noodle-row-title');
         this._rHold.add_child(this._holdTitle);
         this._rHold.add_child(spacer());
+        this._holdHint = label('', 'noodle-dim');
+        this._rHold.add_child(this._holdHint);
         this._hold30 = button('30 min', 'noodle-chip-btn', () => this._act('hold', 30));
         this._hold60 = button('60 min', 'noodle-chip-btn', () => this._act('hold', 60));
         this._holdOff = button('Release', 'noodle-chip-btn', () => this._act('releaseHold'));
+        this._hold30.accessible_name = 'Hold the break for 30 minutes';
+        this._hold60.accessible_name = 'Hold the break for 60 minutes';
+        this._holdOff.accessible_name = 'Release the hold';
         this._rHold.add_child(this._hold30);
         this._rHold.add_child(this._hold60);
         this._rHold.add_child(this._holdOff);
         rows.add_child(this._rHold);
+
+        this._rPause = row('weather-clear-night-symbolic', 'Done for today', () => this._act(this._paused ? 'resume' : 'pause'));
 
         row('utilities-system-monitor-symbolic', "Today's stats", () => this._act('openStats'));
         row('emblem-system-symbolic', 'Settings', () => this._act('openSettings'));
@@ -203,29 +204,16 @@ class NoodleIndicator extends PanelMenu.Button {
 
     _fillPopover(v, day) {
         const s = barState(v);
+        const h = headline(v);
         const seed = Math.floor(v.now / 600000);
         this._big.setPose(s.pose);
         this._quip.text = quipFor(s.quip, seed);
-
-        if (v.mode === 'break') {
-            this._kicker.text = 'ON A BREAK';
-            this._title.text = `${mmss(v.breakLeftMs)} left. Stay up.`;
-        } else if (v.heldDue) {
-            this._kicker.text = `HELD · ${(REASON_LABEL[v.quietReasons[0]] ?? 'quiet').toUpperCase()}`;
-            this._title.text = 'One break, on your tab';
-        } else if (v.snoozedUntil) {
-            this._kicker.text = `SNOOZED · ${v.snoozesLeft} LEFT`;
-            this._title.text = `Back in ${ceilMin(v.snoozedUntil - v.now)} min`;
-        } else if (v.leftMs <= 0) {
-            this._kicker.text = v.overdueMs >= 60000 ? `${Math.floor(v.overdueMs / 60000)} MIN OVERDUE` : 'BREAK IS DUE';
-            this._title.text = 'Stand up. Now is good.';
-        } else {
-            this._kicker.text = `MINUTE ${v.minute} OF ${v.cycleMin}` + (v.held ? ` · ${(REASON_LABEL[v.quietReasons[0]] ?? 'quiet').toUpperCase()}` : '');
-            this._title.text = `${ceilMin(v.leftMs)} min till\nyou stand up`;
-        }
+        this._kicker.text = h.kicker;
+        this._title.text = h.title;
 
         this._progress = v.progress;
         this._cfgView = v.cfg;
+        this._cycle.visible = !v.paused;
         this._bar.queue_repaint();
         this._barLeft.text = v.cfg.eyeEnabled ? `eyes every ${v.cfg.eyeEveryMin} min` : 'eye breaks off';
         this._barRight.text = `move, ${v.cfg.moveMin} min`;
@@ -234,20 +222,31 @@ class NoodleIndicator extends PanelMenu.Button {
         this._tWater.text = `${day.water} of ${day.waterGoal}`;
         this._tStreak.text = day.streak === 1 ? '1 day' : `${day.streak} days`;
 
-        const due = v.mode === 'work' && v.leftMs <= 0 && !v.heldDue;
-        this._go.visible = v.mode === 'work';
+        const working = v.mode === 'work' && !v.paused;
+        const due = working && v.leftMs <= 0 && !v.heldDue;
+        this._go.visible = working;
         this._go.label = due ? "Start the break, I'm standing" : "Break now, I'm standing";
         this._rSnooze.b.visible = v.canSnooze;
         this._rSnooze.t.text = `Snooze ${v.cfg.snoozeMin} min`;
-        this._rSnooze.hint.text = `${v.snoozesLeft} left this break`;
+        this._rSnooze.hint.text = v.snoozesLeft === 1 ? 'last one this break' : `${v.snoozesLeft} left this break`;
         this._rSkip.b.visible = due && !v.snoozedUntil;
         this._rSkip.hint.text = 'goes on your record';
 
+        // The hold is once per cycle. Say so instead of making the row vanish.
         const holding = v.holdLeftMs > 0;
-        this._rHold.visible = v.mode === 'work' && (holding || v.canHold);
-        this._holdTitle.text = holding ? `Holding for ${ceilMin(v.holdLeftMs)} more min` : "Hold, I'm in a meeting";
-        this._hold30.visible = this._hold60.visible = !holding;
+        this._rHold.visible = working;
+        this._holdTitle.text = holding ? `Holding, ${ceilMin(v.holdLeftMs)} min left`
+            : v.canHold ? "Hold, I'm in a meeting" : 'Hold used this cycle';
+        this._hold30.visible = this._hold60.visible = !holding && v.canHold;
         this._holdOff.visible = holding;
+        this._holdHint.text = !holding && !v.canHold ? 'back after the break' : '';
+        this._rHold.opacity = holding || v.canHold ? 255 : 150;
+
+        this._paused = v.paused;
+        this._rPause.b.visible = v.paused || v.canPause;
+        this._rPause.t.text = v.paused ? 'Back on duty' : 'Done for today';
+        this._rPause.hint.text = v.paused ? 'start a fresh cycle' : 'pause till tomorrow';
+        this._rPause.b.accessible_name = this._rPause.t.text;
     }
 
     _paintCycle(area) {
@@ -303,6 +302,7 @@ class NoodleIndicator extends PanelMenu.Button {
     destroy() {
         if (this._wiggleId)
             GLib.source_remove(this._wiggleId);
+        this._wiggleId = 0;
         this._mini.destroy();
         this._big.destroy();
         super.destroy();
