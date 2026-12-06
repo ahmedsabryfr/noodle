@@ -120,6 +120,8 @@ shot 20-resumed-toast; c untoast
 echo "15 settings and stats window"
 ( export DBUS_SESSION_BUS_ADDRESS="$(cat "$T/bus")" WAYLAND_DISPLAY="$(cat "$T/display")" XDG_CONFIG_HOME="$T/config" XDG_DATA_HOME="$T/data" XDG_CACHE_HOME="$T/cache"
   gsettings --schemadir "$T/data/gnome-shell/extensions/noodle@break-reminder/schemas" set org.gnome.shell.extensions.noodle-break prefs-page settings
+  # with no gnome-session (a container), the bus has to be told where the display is before it starts the prefs app
+  dbus-update-activation-environment WAYLAND_DISPLAY >/dev/null 2>&1 || true
   gnome-extensions prefs noodle@break-reminder >/dev/null 2>&1 )
 shot 14-settings-window 4
 # the open window follows the page the top bar asks for

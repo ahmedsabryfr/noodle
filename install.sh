@@ -17,11 +17,11 @@ if [ "${1:-}" = "--uninstall" ]; then
 fi
 
 for tool in glib-compile-schemas gnome-shell; do
-  command -v "$tool" >/dev/null || { echo "Missing $tool. Noodle needs GNOME Shell 50."; exit 1; }
+  command -v "$tool" >/dev/null || { echo "Missing $tool. Noodle needs GNOME Shell 46 to 50."; exit 1; }
 done
 shell="$(gnome-shell --version | grep -oE '[0-9]+' | head -1)"
 if ! grep -q "\"$shell\"" "$here/extension/metadata.json"; then
-  echo "Warning: this is GNOME Shell $shell. Noodle is only tested on 50 and GNOME may refuse to load it."
+  echo "Warning: this is GNOME Shell $shell. Noodle supports 46 to 50 and GNOME may refuse to load it."
 fi
 
 mkdir -p "$fonts"

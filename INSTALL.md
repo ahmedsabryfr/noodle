@@ -4,7 +4,7 @@ This is the full guide for the GNOME version. The short version is in the [READM
 
 ## Before you start
 
-- **GNOME Shell 50.** Run `gnome-shell --version`. On any other version `install.sh` warns you, and GNOME will probably refuse to load the extension.
+- **GNOME Shell 46 to 50.** Run `gnome-shell --version`. Ubuntu 24.04 has 46. On any other version `install.sh` warns you, and GNOME will probably refuse to load the extension.
 - **git, or curl and tar.** The repo is public, so you do not need a GitHub account.
 
 ## Step 1: get the code
@@ -93,7 +93,7 @@ This leaves your history in `~/.local/share/noodle-break`. Delete that folder to
 | What you see | What to do |
 | --- | --- |
 | `gnome-extensions enable` says the extension does not exist | You have not logged out and back in since installing. |
-| Noodle is not in the top bar after enabling | Run `gnome-extensions info noodle@break-reminder`. If the state is `OUT OF DATE`, your GNOME Shell is not version 50. If it is `ERROR`, see the next row. |
+| Noodle is not in the top bar after enabling | Run `gnome-extensions info noodle@break-reminder`. If the state is `OUT OF DATE`, your GNOME Shell is older than 46 or newer than 50, or your copy of Noodle is older than v0.1.1: update it. If it is `ERROR`, see the next row. |
 | The state is `ERROR` | Run `journalctl --user -b -g noodle` and open an issue with the output. |
 | The text looks plain or the wrong size | The fonts did not load. Run `fc-list \| grep -i fredoka`. If it prints nothing, run `./install.sh` again and log out and back in. |
 | Settings do not open | Run `gnome-extensions prefs noodle@break-reminder` in a terminal and read the error. |

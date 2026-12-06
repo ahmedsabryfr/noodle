@@ -22,10 +22,16 @@ The core tests need only gjs:
 for t in engine stats app look; do gjs -m tests/$t.test.js; done
 ```
 
-The acceptance run needs GNOME Shell 50 and Node. It starts a headless shell, walks Noodle through every state, and saves a screenshot of each one. It does not touch your real session.
+The acceptance run needs GNOME Shell and Node. It starts a headless shell, walks Noodle through every state, and saves a screenshot of each one. It does not touch your real session.
 
 ```sh
 tests/acceptance.sh /tmp/noodle-accept
+```
+
+Noodle supports GNOME Shell 46 to 50, so a change has to work on the oldest one too. This runs the same walk on GNOME 46 inside Docker (the image is about 1.3 GB):
+
+```sh
+tests/gnome46/run.sh /tmp/noodle-46
 ```
 
 The Windows app has its own checks that run in a browser on any OS. See "Mock mode" in [desktop/README.md](desktop/README.md).

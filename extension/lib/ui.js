@@ -4,7 +4,13 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 export function vbox(style_class = '', props = {}) {
-    return new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class, ...props});
+    // GNOME 48 and later use `orientation`; 46 and 47 only know `vertical`.
+    const box = new St.BoxLayout({style_class, ...props});
+    if ('orientation' in box)
+        box.orientation = Clutter.Orientation.VERTICAL;
+    else
+        box.vertical = true;
+    return box;
 }
 
 export function hbox(style_class = '', props = {}) {
