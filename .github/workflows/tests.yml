@@ -1,0 +1,38 @@
+# Runs the core tests and checks that the GNOME extension installs and packages.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install gjs and the schema compiler
+        run: sudo apt-get update && sudo apt-get install -y gjs libglib2.0-bin
+
+      - name: Core tests
+        run: |
+          for t in engine stats app look; do
+            echo "== $t"
+            gjs -m "tests/$t.test.js"
+          done
+
+      - name: Settings schema compiles
+        run: glib-compile-schemas --strict --dry-run extension/schemas
+
+      - name: Package and install into a temp folder
+        run: |
+          tools/package.sh ci
+          mkdir /tmp/unpack && tar -xzf dist/noodle-gnome.tar.gz -C /tmp/unpack
+          # gnome-shell is not on the runner, so stand in for the version check
+          mkdir /tmp/bin && printf '#!/bin/sh\necho "GNOME Shell 50.0"\n' > /tmp/bin/gnome-shell && chmod +x /tmp/bin/gnome-shell
+          PATH="/tmp/bin:$PATH" NOODLE_DEST=/tmp/ext NOODLE_FONTS=/tmp/fonts /tmp/unpack/noodle-gnome/install.sh
+          d='/tmp/ext/noodle@break-reminder'
+          test -f "$d/extension.js" && test -f "$d/core/app.js" && test -f "$d/schemas/gschemas.compiled"
+          ls /tmp/fonts/*.ttf
