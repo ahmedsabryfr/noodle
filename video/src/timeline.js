@@ -1,15 +1,11 @@
 // The one timeline. Both the picture (src/main.js) and the sound (audio/synth.mjs) read this file,
 // so every sound is placed by the same numbers that place the thing you see.
 //
-// Everything is written in beats on a 120 BPM grid (1 beat = 0.5 s = 30 frames at 60 fps).
-// Cuts land on whole or half beats.
+// Everything is written in beats on a 120 BPM grid (src/grid.js). Cuts land on whole or half beats.
 
-export const FPS = 60;
-export const W = 1920;
-export const H = 1080;
-export const BPM = 120;
-export const BEAT = 60 / BPM;
-export const b = n => n * BEAT; // beats -> seconds
+import {FPS, BEAT, b, typeTimes, shotAtIn} from './grid.js';
+export {FPS, W, H, BPM, BEAT, b, rng, typeTimes, typedCount} from './grid.js';
+
 export const TOTAL_BEATS = 76;
 export const DURATION = b(TOTAL_BEATS); // 38 s
 export const FRAMES = Math.round(DURATION * FPS);
@@ -29,47 +25,7 @@ export const SHOTS = [
     {id: 'mark', from: 68.5, to: 76, name: 'The mark'},
 ];
 
-export function shotAt(beat) {
-    for (const s of SHOTS)
-        if (beat >= s.from && beat < s.to)
-            return s;
-    return SHOTS[SHOTS.length - 1];
-}
-
-// ---------------------------------------------------------------- deterministic randomness
-export function rng(seed) {
-    let a = seed >>> 0;
-    return () => {
-        a = (a + 0x6D2B79F5) >>> 0;
-        let t = a;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-}
-
-// Times (seconds) at which each character of `text` appears. Human rhythm: a little jitter,
-// a beat longer after punctuation. Used for the letters on screen and for the key clicks.
-export function typeTimes(text, startBeat, cps, seed = 1) {
-    const r = rng(seed);
-    const out = [];
-    let t = b(startBeat);
-    for (let i = 0; i < text.length; i++) {
-        out.push(t);
-        const ch = text[i];
-        let gap = (1 / cps) * (0.7 + r() * 0.6);
-        if ('.,?!'.includes(ch)) gap += 2.2 / cps;
-        if (ch === ' ') gap *= 0.8;
-        t += gap;
-    }
-    return out;
-}
-
-export function typedCount(times, sec) {
-    let n = 0;
-    while (n < times.length && times[n] <= sec) n++;
-    return n;
-}
+export const shotAt = beat => shotAtIn(SHOTS, beat);
 
 // ---------------------------------------------------------------- shot data
 

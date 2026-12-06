@@ -1,0 +1,12 @@
+{
+  "name": "noodle-collage-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs --workers 6",
+    "still": "node render.mjs --still"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.43.1"
+  }
+}

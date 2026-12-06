@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Noodle collage</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"></div>
+<div class="grain"></div>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- paper cut-out: a cream edge grown out of the shape, then a hard offset shadow -->
+    <filter id="paper" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="7" result="d"/>
+      <feFlood flood-color="#fffaf0"/><feComposite in2="d" operator="in" result="edge"/>
+      <feOffset in="d" dx="9" dy="11" result="off"/>
+      <feFlood flood-color="#4a1a14" flood-opacity=".2"/><feComposite in2="off" operator="in" result="sh"/>
+      <feMerge><feMergeNode in="sh"/><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="paperS" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d"/>
+      <feFlood flood-color="#fffaf0"/><feComposite in2="d" operator="in" result="edge"/>
+      <feOffset in="d" dx="5" dy="6" result="off"/>
+      <feFlood flood-color="#4a1a14" flood-opacity=".2"/><feComposite in2="off" operator="in" result="sh"/>
+      <feMerge><feMergeNode in="sh"/><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+<script type="module" src="main.js"></script>
+</body>
+</html>
